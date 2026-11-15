@@ -12,6 +12,7 @@ Ovo je paket besplatnih aplikacija za učenje. Rade u browseru i služe za fakul
 
 - **File › Tutorial**: 15 koraka domaćeg „Company Success“. Za svaki korak dobiješ putanju kroz menije u pravom MS Project-u i proveru da li je korak urađen. Ako zapneš, dugme „Uradi umesto mene“ sam uradi korak.
 - **File › Učitaj gotov primer**: odmah prikazuje ceo završen plan.
+- **Task/View › Gantt Chart ▾** otvara sve ugrađene prikaze kao u MS Project-u: Calendar, Gantt Chart, Network Diagram, Resource Sheet, Resource Usage, Resource Form, Resource Graph, Task Usage, Task Form, Task Sheet, Team Planner, Timeline i Tracking Gantt.
 - **View › Tables** (ili klik na gornji levi ugao tabele): bira tabelu pored Gantt-a, kao u MS Project-u.
 
   | Tabela | Kolone |
@@ -37,3 +38,7 @@ Plan se čuva samo u tvom browseru (localStorage). Za deljenje sa drugima korist
 
 ---
 Edukativni projekat, nije povezan sa Microsoft-om. Microsoft Project je zaštitni znak kompanije Microsoft.
+
+## Licenca
+
+MIT – vidi [LICENSE](LICENSE).

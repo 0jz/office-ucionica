@@ -110,6 +110,38 @@ td.hot{background:#f8d7d7;color:#a00;font-weight:600}
 .tlbase{height:22px;background:#cfe0f3;border-radius:3px;position:relative}
 .tlitem{position:absolute;height:20px;background:#5b9bd5;color:#fff;font-size:10px;padding:2px 4px;overflow:hidden;white-space:nowrap;border-radius:2px;border:1px solid #fff}
 .tlms{position:absolute;font-size:10px;white-space:nowrap}
+#vmenu{position:fixed;z-index:45;background:#fff;border:1px solid #bbb;box-shadow:0 4px 14px rgba(0,0,0,.2);min-width:210px;padding:2px 0}
+#vmenu .mh{background:#eee;font-weight:600;padding:4px 10px}
+#vmenu .mi{padding:4px 10px 4px 30px;cursor:pointer;position:relative}
+#vmenu .mi:hover{background:#dbe8f5}
+#vmenu .mi.on:before{content:"✓";position:absolute;left:11px}
+.form-wrap,.net-wrap,.team-wrap{flex:1;overflow:auto;position:relative}
+.form-wrap{padding:12px 16px}
+.fbar{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.fbar select{font:inherit;padding:4px;max-width:340px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:12px}
+.fgrid div{border:1px solid var(--line);padding:6px 8px;background:#fafafa}
+.fgrid span{display:block;color:var(--mut);font-size:11px}
+.fcols{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.fcols table.grid{min-width:0}
+.rg{position:relative;border-left:1px solid #999;border-bottom:1px solid #999;margin:14px 0 0 44px}
+.rg .b{position:absolute;bottom:0;width:22px;background:var(--bar)}
+.rg .b.over{background:var(--crit)}
+.rg .capl{position:absolute;left:0;right:0;border-top:2px dashed #2a8a2a}
+.rg .yl{position:absolute;left:-42px;font-size:10px;color:var(--mut)}
+.rgx{position:relative;margin-left:44px;height:16px}
+.rgx span{position:absolute;font-size:9px;width:28px;text-align:center;color:#444}
+.nbox{position:absolute;border:2px solid #2e6aa8;background:#eef4fb;padding:3px 6px;font-size:11px;overflow:hidden;border-radius:3px;cursor:pointer;line-height:1.35}
+.nbox.crit{border-color:var(--crit);background:#fbeeee}
+.nbox.ms{border-style:dashed}
+.nbox.sel{box-shadow:0 0 0 3px #e08a00}
+.nbox b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow{display:flex;border-bottom:1px solid var(--line);width:max-content}
+.trow .tn{position:sticky;left:0;width:190px;flex:none;background:#f7f7f7;border-right:1px solid var(--line);padding:4px 8px;font-weight:600;z-index:3}
+.trow .tt{position:relative;flex:none}
+.tblock{position:absolute;height:18px;background:var(--bar);color:#fff;font-size:10px;padding:1px 4px;white-space:nowrap;overflow:hidden;border-radius:2px;z-index:1}
+.tblock.crit{background:var(--crit)}
+.tblock.ov{outline:2px solid #c00}
 </style>
 </head>
 <body>
@@ -343,17 +375,17 @@ function gotoStep(n){UI.step=Math.max(0,Math.min(STEPS.length,n));if(UI.step<STE
 /* ---------- ribbon ---------- */
 const RIB={
  File:[['load','Učitaj gotov primer','📂'],['tutorial','Tutorial','🎓'],['import','Import XML','📥'],['export','Export XML','📤'],['new','Novi projekat','🗋']],
- Task:[['ins','Insert Task','＋'],['del','Delete Task','✕'],['ms','Milestone','◆'],['rec','Recurring Task','↻'],['ind','Indent','⇥'],['out','Outdent','⇤'],['link','Link Tasks','🔗'],['unlink','Unlink','⛓'],['split','Split Task','✂'],['info','Task Information','ⓘ'],['notes','Notes','📝'],['tladd','Add to Timeline','⊞'],['undo','Undo','↶'],['redo','Redo','↷']],
+ Task:[['views','Gantt Chart ▾','▤'],['ins','Insert Task','＋'],['del','Delete Task','✕'],['ms','Milestone','◆'],['rec','Recurring Task','↻'],['ind','Indent','⇥'],['out','Outdent','⇤'],['link','Link Tasks','🔗'],['unlink','Unlink','⛓'],['split','Split Task','✂'],['info','Task Information','ⓘ'],['notes','Notes','📝'],['tladd','Add to Timeline','⊞'],['undo','Undo','↶'],['redo','Redo','↷']],
  Resource:[['vres','Resource Sheet','👥'],['assign','Assign Resources','👤'],['rinfo','Resource Information','ⓘ'],['addres','Add Resource','＋'],['level','Level All','⚖'],['clearlev','Clear Leveling','⟲']],
  Project:[['pinfo','Project Information','ⓘ'],['cwt','Change Working Time','📅'],['base','Set Baseline','▭'],['clearbase','Clear Baseline','▯'],['sd','Status Date','📍'],['stats','Statistics','Σ']],
- View:[['vgantt','Gantt Chart','▤'],['vtrack','Tracking Gantt','▥'],['vres','Resource Sheet','👥'],['vusage','Resource Usage','▦'],['vcal','Calendar','🗓'],['tables','Tables','▦'],['tl','Timeline','⏤'],['zin','Zoom In','🔍'],['zout','Zoom Out','🔎']],
+ View:[['views','Gantt Chart ▾','▤'],['vgantt','Gantt Chart','▤'],['vtrack','Tracking Gantt','▥'],['vres','Resource Sheet','👥'],['vusage','Resource Usage','▦'],['vcal','Calendar','🗓'],['tables','Tables','▦'],['tl','Timeline','⏤'],['zin','Zoom In','🔍'],['zout','Zoom Out','🔎']],
  Format:[['crit','Critical Tasks','🟥'],['psum','Project Summary Task','Σ'],['grid','Gridlines','▦'],['tl','Timeline','⏤']]};
 function isOn(id){return{crit:P.flags.critical,psum:P.flags.summary,tl:P.flags.timeline,split:UI.splitMode,vgantt:UI.view==='gantt',vtrack:UI.view==='track',vres:UI.view==='res',vusage:UI.view==='usage',vcal:UI.view==='cal',tutorial:UI.step>=0}[id]}
 function renderRibbon(){$('#tabs').innerHTML=Object.keys(RIB).map(k=>`<button class="${k===UI.tab?'on':''} ${k==='File'?'file':''}" data-tab="${k}">${k}</button>`).join('');
   const tgt=UI.step>=0&&UI.step<STEPS.length?STEPS[UI.step].cmd:null;
-  $('#ribbon').innerHTML=RIB[UI.tab].map(([id,l,ic])=>`<button data-cmd="${id}" class="${isOn(id)?'on':''} ${id===tgt?'pulse':''}" title="${esc(l)}"><span class="ic">${ic}</span>${esc(l)}</button>`).join('')}
+  $('#ribbon').innerHTML=RIB[UI.tab].map(([id,l,ic])=>`<button data-cmd="${id}" class="${isOn(id)?'on':''} ${id===tgt?'pulse':''}" title="${esc(l)}"><span class="ic">${ic}</span>${esc(id==='views'?viewName()+' ▾':l)}</button>`).join('')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){UI.tab=b.dataset.tab;renderRibbon()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(b&&!b.closest('#modal'))cmd(b.dataset.cmd)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(b&&!b.closest('#modal'))b.dataset.cmd==='views'?viewMenu(b):cmd(b.dataset.cmd)});
 
 /* ---------- commands ---------- */
 const selIdx=()=>UI.sel.map(u=>P.tasks.findIndex(t=>t.uid===u)).filter(i=>i>=0).sort((a,b)=>a-b);
@@ -524,7 +556,7 @@ const TABLES={
  Tracking:{cols:['astart','afin','pct','adur','rdur','acost','awork'],d:'Praćenje napretka: unesi % Complete (dvoklik) i vidi stvarne vrednosti.'},
  Usage:{cols:['work','dur','start','finish'],d:'Rad i trajanje (tabela iz Task Usage pogleda).'}};
 function tablesDlg(){openDlg('View › Tables',`<p class="muted">U pravom MS Project-u: <b>View › Data › Tables</b>, ili desni klik na gornji levi ugao tabele.</p>`+Object.entries(TABLES).map(([k,v])=>`<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="radio" name="tbl" value="${k}" ${UI.table===k?'checked':''} style="width:auto;display:inline;margin-top:4px"><span><b>${k}</b> — ${esc(v.d)}<br><span class="muted">${TABLES[k].cols.map(c=>COL[c][0]).join(' · ')}</span></span></label>`).join(''),
- b=>{UI.table=(b.querySelector('input[name=tbl]:checked')||{}).value||'Entry';if(!['gantt','track'].includes(UI.view))UI.view='gantt';render()},true)}
+ b=>{UI.table=(b.querySelector('input[name=tbl]:checked')||{}).value||'Entry';if(!['gantt','track','tsheet'].includes(UI.view))UI.view='gantt';render()},true)}
 function resNames(uid){return P.asg.filter(a=>a.task===uid).map(a=>{const r=RBY[a.res];if(!r)return'';return r.name+(r.type==='Cost'?'['+money(a.cost)+']':r.type==='Material'?'['+a.units+' '+(r.label||'')+']':a.units!==1?'['+Math.round(a.units*100)+'%]':'')}).join(', ')}
 function indicators(t){if(!t.uid)return'';const o=[],l=late(t);if(t.notes)o.push(`<span title="${esc(t.notes)}">📝</span>`);if(t.rec)o.push('<span title="Rekurentni zadatak">↻</span>');
  if(t.ct!=='ASAP')o.push(`<span title="${t.ct} ${fmt(t.cd)}">📌</span>`);if(OVER.task[t.uid])o.push('<span class="bad" title="Resurs je preopterećen – Resource > Level All">⚠</span>');
@@ -565,7 +597,7 @@ function renderGantt(){const R=rows(),dW=UI.dayW,track=UI.view==='track';
  if(P.status&&P.flags.statusLine)body+=`<div class="sline" style="left:${cx(P.status)+dW}px" title="Status date ${fmt(P.status)}"></div>`;
  const empty=P.tasks.length?'':`<div class="empty">Prazan plan. Klikni <b>File › Učitaj gotov primer</b> da vidiš završen zadatak, ili <b>File › Tutorial</b> za vođen postupak korak po korak.</div>`;
  $('#view').innerHTML=`<div id="lp">${tb}${empty}</div><div id="rp" class="${UI.splitMode?'split-mode':''}"><div style="width:${W}px"><div class="gh" style="width:${W}px">${hd}</div><div class="gb" style="height:${H}px;width:${W}px">${bg}${body}<svg class="links" width="${W}" height="${H}"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#2e6aa8"/></marker></defs>${svg}</svg></div></div></div>`;
- const L=$('#lp'),Rp=$('#rp');L.scrollTop=Rp.scrollTop=keep[0];Rp.scrollLeft=keep[1]||Math.max(0,cx(P.start)-2*dW);
+ const L=$('#lp'),Rp=$('#rp');if(UI.view==='tsheet'){Rp.style.display='none';L.style.maxWidth='none';L.style.flex='1';L.style.borderRight='0'}L.scrollTop=Rp.scrollTop=keep[0];Rp.scrollLeft=keep[1]||Math.max(0,cx(P.start)-2*dW);
  let lock=false;L.onscroll=()=>{if(lock)return;lock=true;Rp.scrollTop=L.scrollTop;lock=false};Rp.onscroll=()=>{if(lock)return;lock=true;L.scrollTop=Rp.scrollTop;lock=false};
  GEOM={o,dW,xS,cx};}
 let GEOM=null;
@@ -593,24 +625,91 @@ function renderTimeline(){const el=$('#timeline');if(!P.flags.timeline||!P.tasks
   let lane=lanes.findIndex(e=>e<=c.es+1e-9);if(lane<0){lane=lanes.length;lanes.push(0)}lanes[lane]=c.ef;bars+=`<div class="tlitem" style="left:${pc(c.es)}%;width:${pc(c.ef)-pc(c.es)}%;top:${lane*21}px" title="${esc(t.name)}">${esc(t.name)}</div>`});
  el.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:11px"><b>Timeline</b><span>Start ${fmt(WD[0])} — Finish ${fmt(finDate())}</span></div>
   <div class="tlband" style="height:${ms?16:0}px">${ms.replace(/tlms" style="left:([\d.]+)%;top:0"/g,(m0,l)=>`tlms" style="left:calc(${l}% - 4px);top:0"`)}</div><div class="tlbase" style="height:${Math.max(1,lanes.length)*21+2}px">${bars}</div>${items.length?'':'<span class="muted">Izaberi zadatke i klikni Task › Add to Timeline.</span>'}`}
+/* ---------- Gantt Chart ▾ meni: svi Built-In prikazi ---------- */
+const VIEWS=[['cal','Calendar'],['gantt','Gantt Chart'],['net','Network Diagram'],['res','Resource Sheet'],['usage','Resource Usage'],['rform','Resource Form'],['rgraph','Resource Graph'],['tusage','Task Usage'],['tform','Task Form'],['tsheet','Task Sheet'],['team','Team Planner'],['timeline','Timeline'],['track','Tracking Gantt']];
+const viewName=()=>(VIEWS.find(v=>v[0]===UI.view)||[0,'Gantt Chart'])[1];
+const closeMenu=()=>$('#vmenu')?.remove();
+function viewMenu(btn){if($('#vmenu'))return closeMenu();const m=document.createElement('div');m.id='vmenu';
+ m.innerHTML='<div class="mh">Built-In</div>'+VIEWS.map(([k,l])=>`<div class="mi ${(k==='timeline'?P.flags.timeline:UI.view===k)?'on':''}" data-view="${k}">${l}</div>`).join('');
+ const r=btn.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=r.bottom+2+'px';document.body.append(m)}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){closeMenu();setView(v.dataset.view);return}if(!e.target.closest('#vmenu,[data-cmd="views"]'))closeMenu()});
+function setView(k){if(k==='timeline')return commit(()=>P.flags.timeline=!P.flags.timeline);UI.view=k;render()}
+const curTask=()=>{let t=TBY[UI.sel[0]];if(!t||C[t.uid].sum)t=P.tasks.find(x=>!C[x.uid].sum);return t};
+const curRes=()=>RBY[UI.rsel]||P.res[0];
+function navSel(k,d){if(k==='t'){const L=P.tasks.filter(x=>!C[x.uid].sum),n=L[(L.indexOf(curTask())+d+L.length)%L.length];if(n)UI.sel=[n.uid]}else{const n=P.res[(P.res.indexOf(curRes())+d+P.res.length)%P.res.length];if(n)UI.rsel=n.uid}render()}
+const fbar=(k,opts,cur)=>`<div class="fbar"><button class="btn" data-nav="${k}:-1">‹ Previous</button><select data-pick="${k}">${opts.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}</select><button class="btn" data-nav="${k}:1">Next ›</button><button class="btn pri" data-edit="${k}">Uredi…</button></div>`;
+const emptyV=msg=>{$('#view').innerHTML=`<div class="empty">${msg}</div>`};
+const tid=t=>P.tasks.indexOf(t)+1;
+function renderTForm(){const t=curTask();if(!t)return emptyV('Nema zadataka.');const c=C[t.uid],as=P.asg.filter(a=>a.task===t.uid);
+ $('#view').innerHTML=`<div class="form-wrap">${fbar('t',P.tasks.filter(x=>!C[x.uid].sum).map(x=>[x.uid,tid(x)+'  '+x.name]),t.uid)}
+ <div class="fgrid"><div><span>Name</span><b>${esc(t.name)}</b></div><div><span>Duration</span><b>${fmtDur(t.dur)}</b></div><div><span>Start</span><b>${fmt(dStart(c))}</b></div><div><span>Finish</span><b>${fmt(dEnd(c))}</b></div>
+ <div><span>% Complete</span><b>${t.pct||0}%</b></div><div><span>Constraint</span><b>${t.ct}${t.cd?' '+fmt(t.cd):''}</b></div><div><span>Deadline</span><b>${t.dl?fmt(t.dl):'NA'}</b></div><div><span>Total Slack</span><b>${dd(c.slack)}${c.crit?' (kritičan)':''}</b></div></div>
+ <div class="fcols"><table class="grid"><thead><tr><th>ID</th><th>Resource Name</th><th>Units</th><th>Work</th><th>Cost</th></tr></thead><tbody>${as.map(a=>{const r=RBY[a.res];return r?`<tr><td>${r.uid}</td><td>${esc(r.name)}</td><td>${r.type==='Work'?Math.round(a.units*100)+'%':a.units}</td><td>${r.type==='Work'?hrs(a.units*t.dur*8):''}</td><td class="num">${money(asgCost(a))}</td></tr>`:''}).join('')||'<tr><td colspan="5" class="muted">Nema resursa</td></tr>'}</tbody></table>
+ <table class="grid"><thead><tr><th>ID</th><th>Predecessor Name</th><th>Type</th><th>Lag</th></tr></thead><tbody>${t.preds.map(p=>{const q=TBY[p.uid];return q?`<tr><td>${tid(q)}</td><td>${esc(q.name)}</td><td>${p.type}</td><td>${fmtLag(p.lag)||'0d'}</td></tr>`:''}).join('')||'<tr><td colspan="4" class="muted">Nema prethodnika</td></tr>'}</tbody></table></div>
+ ${t.notes?`<p><b>Notes:</b> ${esc(t.notes)}</p>`:''}<p class="muted">U pravom Project-u Task Form se obično otvara ispod Gantt-a: View › ☑ Details.</p></div>`}
+function renderRForm(){const r=curRes();if(!r)return emptyV('Nema resursa. Resource › Add Resource.');const a0=(r.rates.A||[])[0]||{std:0,ovt:0},as=P.asg.filter(a=>a.res===r.uid&&TBY[a.task]);
+ $('#view').innerHTML=`<div class="form-wrap">${fbar('r',P.res.map(x=>[x.uid,x.name]),r.uid)}
+ <div class="fgrid"><div><span>Name</span><b>${esc(r.name)}</b></div><div><span>Type</span><b>${r.type}</b></div><div><span>Max units</span><b>${r.type==='Work'?Math.round((r.max??1)*100)+'%':'–'}</b></div>
+ <div><span>Std. Rate</span><b>${r.type==='Cost'?'–':a0.std+(r.type==='Work'?' €/h':' € / '+(r.label||'kom'))}</b></div><div><span>Ovt. Rate</span><b>${r.type==='Work'?a0.ovt+' €/h':'–'}</b></div><div><span>Cena od datuma</span><b>${(r.rates.A||[]).slice(1).map(x=>fmt(x.from)+': '+x.std+' €/h').join(', ')||'–'}</b></div></div>
+ <table class="grid"><thead><tr><th>ID</th><th>Task Name</th><th>Units</th><th>Work</th><th>Cost</th><th>Start</th><th>Finish</th></tr></thead><tbody>${as.map(a=>{const t=TBY[a.task],c=C[t.uid];return`<tr><td>${tid(t)}</td><td>${esc(t.name)}</td><td>${r.type==='Work'?Math.round(a.units*100)+'%':a.units}</td><td>${r.type==='Work'?hrs(a.units*t.dur*8):''}</td><td class="num">${money(asgCost(a))}</td><td>${fmt(dStart(c))}</td><td>${fmt(dEnd(c))}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">Nije dodeljen nijednom zadatku</td></tr>'}</tbody></table>
+ ${r.notes?`<p><b>Notes:</b> ${esc(r.notes)}</p>`:''}</div>`}
+function renderRGraph(){const r=curRes();if(!r)return emptyV('Nema resursa.');const n=Math.max(1,Math.ceil((C.fin||0)-1e-9)),U=(OVER.U||{})[r.uid]||{},cap=(r.max??1)*8,top=Math.max(cap,...Object.values(U),1),H=200;
+ let bars='',lab='';for(let k=0;k<n;k++){const h=U[k]||0;if(h)bars+=`<div class="b ${h>cap+1e-6?'over':''}" style="left:${k*28+3}px;height:${h/top*H}px" title="${fmt(WDk(k))}: ${r6(h)}h (${Math.round(h/8*100)}%)"></div>`;lab+=`<span style="left:${k*28}px">${fmt(WDk(k)).slice(0,5)}</span>`}
+ $('#view').innerHTML=`<div class="form-wrap">${fbar('r',P.res.map(x=>[x.uid,x.name]),r.uid)}${r.type!=='Work'?'<p class="hint">Resource Graph ima smisla za Work resurse (sati po danu).</p>':''}
+  <div class="rg" style="width:${n*28}px;height:${H}px"><span class="yl" style="bottom:${H-8}px">${r6(top)}h</span><span class="yl" style="bottom:${cap/top*H-6}px">${r6(cap)}h</span>${bars}<div class="capl" style="bottom:${cap/top*H}px" title="Max units ${Math.round((r.max??1)*100)}%"></div></div><div class="rgx" style="width:${n*28}px">${lab}</div>
+  <p class="muted">Plavo = dodeljeni sati po danu, crveno = preko Max units, zelena isprekidana linija = kapacitet (${Math.round((r.max??1)*100)}% = ${r6(cap)}h/dan).</p></div>`}
+function renderTUsage(){const n=Math.max(1,Math.ceil((C.fin||0)-1e-9)),M={};
+ P.tasks.forEach(t=>{if(C[t.uid].sum)return;const m={};P.asg.forEach(a=>{if(a.task===t.uid&&RBY[a.res]?.type==='Work')addUse(m,t,a.units)});M[t.uid]=m});
+ P.tasks.forEach((t,i)=>{if(!C[t.uid].sum)return;const m={};for(let j=i+1;j<P.tasks.length&&P.tasks[j].lvl>t.lvl;j++){const q=M[P.tasks[j].uid];if(q&&!C[P.tasks[j].uid].sum)for(const k in q)m[k]=(m[k]||0)+q[k]}M[t.uid]=m});
+ const cells=m=>Array.from({length:n},(_,k)=>`<td>${m[k]?r6(m[k])+'h':''}</td>`).join('');
+ let h=`<div class="res-wrap"><table class="grid"><thead><tr><th>ID</th><th>Task Name / Resource</th><th>Work</th>${Array.from({length:n},(_,k)=>`<th style="font-weight:400">${fmt(WDk(k)).slice(0,6)}</th>`).join('')}</tr></thead><tbody>`;
+ P.tasks.forEach((t,i)=>{const s=C[t.uid].sum;h+=`<tr class="${s?'sum':''}" data-uid="${t.uid}"><td class="num">${i+1}</td><td style="padding-left:${6+(t.lvl-1)*16}px">${esc(t.name)}</td><td>${hrs(AGG[t.uid].work)}</td>${cells(M[t.uid])}</tr>`;
+  if(!s)P.asg.filter(a=>a.task===t.uid&&RBY[a.res]?.type==='Work').forEach(a=>{const m={};addUse(m,t,a.units);h+=`<tr><td></td><td style="padding-left:${22+(t.lvl-1)*16}px;color:#2e6aa8">${esc(RBY[a.res].name)}</td><td>${hrs(a.units*t.dur*8)}</td>${cells(m)}</tr>`})});
+ $('#view').innerHTML=h+'</tbody></table><p class="muted" style="padding:8px">Task Usage: rad po zadatku i po resursu, dan po dan.</p></div>'}
+function renderNet(){const L=P.tasks.filter(t=>!C[t.uid].sum);if(!L.length)return emptyV('Nema zadataka.');const dep={};
+ const depth=t=>{if(dep[t.uid]!=null)return dep[t.uid];dep[t.uid]=0;let d=0;for(const p of t.preds){const q=TBY[p.uid];if(q&&!C[q.uid].sum)d=Math.max(d,depth(q)+1)}return dep[t.uid]=d};
+ L.forEach(depth);const cols={};L.forEach(t=>(cols[dep[t.uid]]=cols[dep[t.uid]]||[]).push(t));const BW=170,BH=80,GX=46,GY=16,pos={};let W=0,H=0;
+ Object.keys(cols).forEach(d=>cols[d].forEach((t,i)=>{const p=pos[t.uid]={x:16+d*(BW+GX),y:16+i*(BH+GY)};W=Math.max(W,p.x+BW+16);H=Math.max(H,p.y+BH+16)}));
+ const sel=new Set(UI.sel);let boxes='',svg='';
+ L.forEach(t=>{const c=C[t.uid],p=pos[t.uid];boxes+=`<div class="nbox ${c.crit?'crit':''} ${t.dur===0?'ms':''} ${sel.has(t.uid)?'sel':''}" data-uid="${t.uid}" style="left:${p.x}px;top:${p.y}px;width:${BW}px;height:${BH}px" title="${esc(t.name)}">
+  <b>${t.dur===0?'◆ ':''}${esc(t.name)}</b><div>ID: ${tid(t)} · Dur: ${fmtDur(t.dur)}</div><div>Start: ${fmt(dStart(c))}</div><div>Finish: ${fmt(dEnd(c))}</div><div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(resNames(t.uid))||'&nbsp;'}</div></div>`;
+  t.preds.forEach(pr=>{const a=pos[pr.uid];if(!a)return;const x1=a.x+BW,y1=a.y+BH/2,x2=p.x,y2=p.y+BH/2,mx=x2-GX/2;const cr=c.crit&&C[pr.uid].crit;
+   svg+=`<path d="M${x1},${y1}H${mx}V${y2}H${x2-2}" fill="none" stroke="${cr?'#d9534f':'#2e6aa8'}" stroke-width="${cr?1.6:1}" marker-end="url(#nah)"/>${pr.type!=='FS'||pr.lag?`<text x="${mx+3}" y="${y2-3}" font-size="9" fill="#555">${pr.type}${fmtLag(pr.lag)}</text>`:''}`})});
+ $('#view').innerHTML=`<div class="net-wrap"><div style="position:relative;width:${W}px;height:${H}px"><svg class="links" width="${W}" height="${H}"><defs><marker id="nah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#555"/></marker></defs>${svg}</svg>${boxes}</div></div>`}
+function scale(){let o=P.start;o=addDays(o,-((dow(o)+6)%7));const end=addDays(P.tasks.length?finDate():P.start,21),nd=Math.round((D(end)-D(o))/864e5),dW=UI.dayW,cx=d=>(D(d)-D(o))/864e5*dW;
+ return{o,nd,dW,W:nd*dW,cx,xS:t=>{const k=Math.floor(t+1e-9);return cx(WDk(k))+(t-k)*dW},xE:t=>{if(t<=1e-9)return cx(WD[0]);const k=Math.ceil(t-1e-9)-1;return cx(WDk(k))+(t-k)*dW}}}
+function renderTeam(){const s=scale();let bg='',hd='';for(let i=0;i<s.nd;i++){const d=addDays(s.o,i);if(!isWork(d))bg+=`<div class="nw" style="position:absolute;top:0;bottom:0;left:${i*s.dW}px;width:${s.dW}px;background:var(--non)"></div>`;if(dow(d)===1)hd+=`<div style="position:absolute;left:${i*s.dW+3}px;top:4px;font-size:11px">${fmt(d).slice(0,6)}</div>`}
+ const leaves=P.tasks.filter(t=>!C[t.uid].sum&&t.dur>0);
+ const groups=P.res.filter(r=>r.type==='Work').map(r=>[esc(r.name)+(OVER.res[r.uid]?' <span class="bad" style="color:#c00">⚠</span>':''),leaves.filter(t=>P.asg.some(a=>a.task===t.uid&&a.res===r.uid))]);
+ groups.push(['Unassigned Tasks',leaves.filter(t=>!P.asg.some(a=>a.task===t.uid&&RBY[a.res]?.type==='Work'))]);
+ let h=`<div class="team-wrap"><div class="trow" style="position:sticky;top:0;z-index:4;background:#f0f0f0"><div class="tn">Resource Name</div><div class="tt" style="width:${s.W}px;height:24px">${hd}</div></div>`;
+ groups.forEach(([name,ts])=>{const lanes=[];let bl='';ts.sort((a,b)=>C[a.uid].es-C[b.uid].es).forEach(t=>{const c=C[t.uid];let l=lanes.findIndex(e=>e<=c.es+1e-9);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=c.ef;
+   intervals(t).forEach(([a,b])=>{bl+=`<div class="tblock ${P.flags.critical&&c.crit?'crit':''} ${OVER.task[t.uid]?'ov':''}" style="left:${s.xS(a)}px;top:${4+l*21}px;width:${Math.max(3,s.xE(b)-s.xS(a))}px" title="${esc(t.name)}: ${fmt(dStart(c))} – ${fmt(dEnd(c))}">${esc(t.name)}</div>`})});
+  h+=`<div class="trow"><div class="tn">${name}</div><div class="tt" style="width:${s.W}px;height:${Math.max(1,lanes.length)*21+8}px">${bg}${bl}</div></div>`});
+ $('#view').innerHTML=h+'<p class="muted" style="padding:8px">Team Planner: ko radi šta i kada. Crveni okvir = preopterećen resurs.</p></div>';$('.team-wrap').scrollLeft=Math.max(0,s.cx(P.start)-2*s.dW)}
+const VR={res:renderRes,usage:renderUsage,cal:renderCal,net:renderNet,rform:renderRForm,rgraph:renderRGraph,tusage:renderTUsage,tform:renderTForm,team:renderTeam};
 function renderStatus(){const fin=P.tasks.length?fmt(finDate()):'–';$('#status').innerHTML=`<span>New Tasks: Auto Scheduled</span><span>Zadataka: ${P.tasks.length}</span><span>Kraj: <b>${fin}</b></span><span>Trošak: <b>${money(COST.total)}</b> / 30.000 €</span>${UI.splitMode?'<span style="color:#c00">✂ Split mod (Esc)</span>':''}${P.baseline?'<span>Baseline ✓</span>':''}`;
  $('#ptitle').textContent=P.tasks.length?'— Company Success':''}
 function render(){analyze();renderRibbon();renderTimeline();
- if(UI.view==='res')renderRes();else if(UI.view==='usage')renderUsage();else if(UI.view==='cal')renderCal();else renderGantt();renderStatus();renderTut()}
+ (VR[UI.view]||renderGantt)();renderStatus();renderTut()}
 
 /* ---------- interactions ---------- */
 const view=$('#view');
 view.addEventListener('click',e=>{
  if(e.target.closest('th.corner')){tablesDlg();return}
  const bar=e.target.closest('.bar[data-uid]');if(bar&&UI.splitMode){splitAt(+bar.dataset.uid,e);return}
- const tr=e.target.closest('tr[data-uid],.row[data-uid]');if(tr&&!e.target.closest('input')){const u=+tr.dataset.uid;
+ const tr=e.target.closest('tr[data-uid],.row[data-uid],.nbox[data-uid]');if(tr&&!e.target.closest('input')){const u=+tr.dataset.uid;
   if(e.ctrlKey||e.metaKey)UI.sel=UI.sel.includes(u)?UI.sel.filter(x=>x!==u):[...UI.sel,u];
   else if(e.shiftKey&&UI.sel.length){const a=P.tasks.findIndex(t=>t.uid===UI.sel[0]),b=P.tasks.findIndex(t=>t.uid===u);UI.sel=P.tasks.slice(Math.min(a,b),Math.max(a,b)+1).map(t=>t.uid)}else UI.sel=[u];
-  UI.sel=UI.sel.filter(x=>x);renderGantt()}
+  UI.sel=UI.sel.filter(x=>x);render()}
+ const nv=e.target.closest('[data-nav]');if(nv){const[k,d]=nv.dataset.nav.split(':');navSel(k,+d)}
+ const ed=e.target.closest('[data-edit]');if(ed){ed.dataset.edit==='t'?taskInfo(curTask().uid):resInfo(curRes().uid)}
  const rr=e.target.closest('tr[data-r]');if(rr){UI.rsel=+rr.dataset.r;$$('tr[data-r]').forEach(x=>x.classList.toggle('sel',x===rr))}
  const ri=e.target.closest('[data-rinfo]');if(ri)resInfo(+ri.dataset.rinfo);
  const rd=e.target.closest('[data-rdel]');if(rd&&confirm('Obrisati resurs i sve njegove dodele?')){const u=+rd.dataset.rdel;commit(()=>{P.res=P.res.filter(r=>r.uid!==u);P.asg=P.asg.filter(a=>a.res!==u)})}});
-view.addEventListener('dblclick',e=>{const td=e.target.closest('td[data-f]'),tr=e.target.closest('tr');
+view.addEventListener('change',e=>{const s=e.target.closest('select[data-pick]');if(!s)return;if(s.dataset.pick==='t')UI.sel=[+s.value];else UI.rsel=+s.value;render()});
+view.addEventListener('dblclick',e=>{const nb=e.target.closest('.nbox');if(nb){taskInfo(+nb.dataset.uid);return}
+ const td=e.target.closest('td[data-f]'),tr=e.target.closest('tr');
  if(tr&&tr.dataset.r&&!e.target.closest('input,select')){resInfo(+tr.dataset.r);return}
  if(!tr||(!tr.dataset.uid&&!tr.dataset.new))return;const uid=+tr.dataset.uid;if(uid===0&&!tr.dataset.new)return statsDlg();
  if(!td){taskInfo(uid);return}const f=td.dataset.f,t=TBY[uid];if(t&&C[uid].sum&&f!=='name'){taskInfo(uid);return}
@@ -654,6 +753,8 @@ function selfTest(){P=blank();loadExample();const g=u=>C[u],d=u=>[fmt(dStart(C[u
  A(g(23).slack===0&&g(21).slack===4&&fmt(dStart({es:g(21).ls,ef:g(21).lf}))==='08.12.2026','Schedule tabela: slack i Late Start (Koordinacija osoblja LS 08.12.)');
  TBY[15].pct=50;analyze();A(AGG[15].aw===4&&AGG[0].pct>0,'Tracking: 50% → 4h stvarnog rada');
  const bad=[];for(const k in TABLES){UI.table=k;UI.view='gantt';P.flags.summary=true;renderGantt();const h=$('#lp').innerHTML;if(/NaN|undefined|Infinity/.test(h))bad.push(k)}UI.table='Entry';A(!bad.length,'sve tabele se crtaju bez NaN ('+(bad.join(',')||'ok')+')');
+ const vbad=[];UI.sel=[16];UI.rsel=4;for(const[k]of VIEWS){if(k==='timeline')continue;UI.view=k;(VR[k]||renderGantt)();const h=$('#view').innerHTML;if(h.length<200||/NaN|undefined|Infinity/.test(h))vbad.push(k)}UI.view='gantt';
+ A(!vbad.length,'svih 12 prikaza iz Gantt Chart ▾ menija se crta ('+(vbad.join(',')||'ok')+')');
  const N=importXML(new XMLSerializer().serializeToString(new DOMParser().parseFromString(xmlString(),'application/xml')));A(N.tasks.length===P.tasks.length&&N.res.length===10&&N.asg.length===P.asg.length,'XML export→import vraća iste zadatke/resurse/dodele');
  const ok=res.every(r=>r.startsWith('PASS'));console.log(res.join('\n'));document.title=(ok?'TEST OK':'TEST FAIL');window.__test={ok,res};toast((ok?'✅ Self-test OK':'❌ Self-test FAIL')+' ('+res.length+' provera)',8000)}
 function xmlString(){let s;const o=URL.createObjectURL,cl=HTMLAnchorElement.prototype.click,b=window.Blob;window.Blob=function(p){s=p.join('');return new b(p)};HTMLAnchorElement.prototype.click=function(){};try{exportXML()}finally{window.Blob=b;HTMLAnchorElement.prototype.click=cl}return s}
