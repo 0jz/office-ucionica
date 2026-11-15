@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Učionica</title>
+<style>
+:root{--g:#31752f;--g2:#e7f1e6;--line:#d4d4d4;--bar:#4a8fd4;--crit:#d9534f;--txt:#222;--mut:#666;--sel:#cfe3fa;--non:#eeeeee}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:12px "Segoe UI",system-ui,sans-serif;color:var(--txt);background:#fff}
+body{display:flex;flex-direction:column;overflow:hidden}
+#titlebar{background:var(--g);color:#fff;padding:6px 12px;display:flex;gap:12px;align-items:center;font-size:13px}
+#titlebar b{font-weight:600}
+#tabs{display:flex;background:var(--g);padding:0 8px}
+#tabs button{background:none;border:0;color:#fff;padding:6px 14px;font:inherit;cursor:pointer}
+#tabs button.on{background:#f3f3f3;color:var(--g);border-radius:3px 3px 0 0;font-weight:600}
+#tabs button.file{background:#25591f}
+#ribbon{background:#f3f3f3;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:4px 8px;min-height:62px;flex-wrap:wrap}
+#ribbon button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;max-width:92px;padding:4px 6px;border:1px solid transparent;background:none;border-radius:3px;font:11px inherit;cursor:pointer;color:var(--txt)}
+#ribbon button:hover{background:#e1e1e1;border-color:#c8c8c8}
+#ribbon button .ic{font-size:18px;line-height:20px}
+#ribbon button.on{background:#d5e8d4;border-color:#9bc59a}
+#ribbon button.pulse{animation:pulse 1.2s infinite;border-color:#e08a00;background:#fff3d6}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(224,138,0,.35)}}
+#timeline{border-bottom:1px solid var(--line);padding:6px 20px 4px;background:#fafafa;position:relative}
+#main{flex:1;display:flex;min-height:0}
+#view{flex:1;display:flex;min-width:0;min-height:0}
+#lp{width:640px;max-width:55%;overflow:auto;border-right:3px double #aaa;flex:none}
+#rp{flex:1;overflow:auto;position:relative}
+table.grid{border-collapse:collapse;width:max-content;min-width:100%}
+.grid th{position:sticky;top:0;background:#f0f0f0;border:1px solid var(--line);font-weight:600;height:40px;padding:0 6px;text-align:left;z-index:2;white-space:nowrap}
+.grid td{border:1px solid var(--line);height:24px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.grid tr.sel td{background:var(--sel)}
+.grid tr.sum td{font-weight:600}
+.grid td.num{text-align:right}
+.grid td input,.grid td select{width:100%;font:inherit;border:1px solid #7aa7d8;padding:1px 3px}
+.ind{color:var(--mut);text-align:center;width:44px}
+.ind .bad{color:#c00}
+.crit-txt{color:var(--crit)}
+#tut{width:350px;flex:none;border-left:1px solid var(--line);overflow:auto;padding:12px 14px;background:#fcfcfc}
+#tut h3{margin:4px 0 8px;font-size:15px}
+#tut .path{background:#eef5ee;border-left:4px solid var(--g);padding:8px;margin:8px 0;font-weight:600}
+#tut .dots{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}
+#tut .dots span{width:18px;height:18px;border-radius:50%;background:#ddd;font-size:10px;display:grid;place-items:center;cursor:pointer}
+#tut .dots span.ok{background:#8cc68a}
+#tut .dots span.cur{outline:2px solid #e08a00}
+#tut .st{margin:10px 0;font-weight:600}
+#tut .btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid #aaa;background:#fff;border-radius:3px;padding:5px 10px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.chk li{margin:3px 0;list-style:none}
+#status{background:#f0f0f0;border-top:1px solid var(--line);padding:3px 10px;display:flex;gap:18px;color:#444}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.25);display:grid;place-items:center;z-index:50}
+#modal[hidden]{display:none}
+.dlg{background:#fff;border:1px solid #888;box-shadow:0 8px 30px rgba(0,0,0,.3);width:min(560px,95vw);max-height:90vh;display:flex;flex-direction:column}
+.dlg.wide{width:min(760px,95vw)}
+.dlg-h{background:var(--g);color:#fff;padding:7px 10px;display:flex;justify-content:space-between;font-weight:600}
+.dlg-h button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+#dlgBody{padding:12px;overflow:auto}
+#dlgBody label{display:block;margin:6px 0}
+#dlgBody label>input,#dlgBody label>select,#dlgBody textarea{display:block;width:100%;font:inherit;padding:3px;margin-top:2px}
+#dlgBody table{border-collapse:collapse;width:100%}
+#dlgBody td,#dlgBody th{border:1px solid var(--line);padding:2px 4px;text-align:left}
+#dlgBody td input,#dlgBody td select{width:100%;font:inherit;border:0}
+.dlg-f{padding:8px 12px;display:flex;justify-content:flex-end;gap:6px;border-top:1px solid var(--line)}
+.tabs .tbs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs .tb{border:1px solid var(--line);border-bottom:0;background:#f3f3f3;padding:4px 10px;cursor:pointer;font:inherit}
+.tabs .tb.on{background:#fff;font-weight:600}
+.muted{color:var(--mut)}
+.hint{color:#555;background:#fffbe6;border:1px solid #f0e2a0;padding:6px;margin:6px 0}
+#toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:4px;z-index:60;max-width:80vw}
+#toast[hidden]{display:none}
+.gh{position:sticky;top:0;height:40px;background:#f0f0f0;border-bottom:1px solid var(--line);z-index:3}
+.gh div{position:absolute;font-size:11px;color:#444;border-left:1px solid var(--line);padding-left:3px;white-space:nowrap;overflow:hidden}
+.gb{position:relative}
+.gb .nw{position:absolute;top:0;bottom:0;background:var(--non)}
+.gb .row{position:absolute;left:0;right:0;height:24px}
+.gb .row.sel{background:rgba(120,170,230,.18)}
+.gb .row.ln{border-bottom:1px solid #e3e3e3}
+.bar{position:absolute;height:12px;background:var(--bar);border:1px solid #2e6aa8;border-radius:2px;cursor:default}
+.bar.crit{background:var(--crit);border-color:#a52e2a}
+.bar.sumb{height:6px;background:#222;border:0;border-radius:0}
+.bar.sumb:before,.bar.sumb:after{content:"";position:absolute;bottom:-5px;border:5px solid transparent;border-top-color:#222}
+.bar.sumb:before{left:-5px}.bar.sumb:after{right:-5px}
+.bar.sumb.crit{background:var(--crit)}
+.bar.base{height:5px;background:#9a9a9a;border:0}
+.bar.seg2{cursor:ew-resize}
+.split-mode .bar{cursor:crosshair}
+.dots-line{position:absolute;height:0;border-top:2px dotted #2e6aa8}
+.ms{position:absolute;width:12px;height:12px;background:#222;transform:rotate(45deg)}
+.ms.crit{background:var(--crit)}
+.lbl{position:absolute;font-size:11px;color:#333;white-space:nowrap;pointer-events:none}
+.dl{position:absolute;color:#2a8a2a;font-size:13px;pointer-events:none}
+.sline{position:absolute;top:0;bottom:0;border-left:2px dashed #d00;z-index:1;pointer-events:none}
+svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.empty{padding:40px;color:var(--mut);font-size:14px}
+.res-wrap,.cal-wrap{flex:1;overflow:auto;padding:0}
+.over td{color:#c00}
+td.hot{background:#f8d7d7;color:#a00;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);margin:0 12px 18px}
+.cal div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:84px;padding:2px 4px;font-size:11px;overflow:hidden}
+.cal .hd{min-height:0;background:#f0f0f0;font-weight:600;text-align:center}
+.cal .off{background:var(--non)}
+.cal .chip{background:#dce9f7;border-left:3px solid var(--bar);margin:1px 0;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .chip.crit{border-left-color:var(--crit);background:#f6dcdb}
+.tlband{position:relative;height:auto}
+.tlbase{height:22px;background:#cfe0f3;border-radius:3px;position:relative}
+.tlitem{position:absolute;height:20px;background:#5b9bd5;color:#fff;font-size:10px;padding:2px 4px;overflow:hidden;white-space:nowrap;border-radius:2px;border:1px solid #fff}
+.tlms{position:absolute;font-size:10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="titlebar"><b>Project Učionica</b><span id="ptitle"></span><span style="margin-left:auto;opacity:.85">edukativni klon · nije Microsoft proizvod</span></div>
+<nav id="tabs"></nav>
+<div id="ribbon"></div>
+<div id="timeline" hidden></div>
+<main id="main"><div id="view"></div><aside id="tut" hidden></aside></main>
+<div id="status"></div>
+<div id="modal" hidden><div class="dlg"><div class="dlg-h"><span id="dlgTitle"></span><button id="dlgX" aria-label="Zatvori">×</button></div><div id="dlgBody"></div><div class="dlg-f"><button class="btn" id="dlgCancel">Cancel</button><button class="btn pri" id="dlgOk">OK</button></div></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="file" accept=".xml" hidden>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const S=ms=>new Date(ms).toISOString().slice(0,10);
+const addDays=(s,n)=>S(D(s)+n*864e5);
+const dow=s=>new Date(D(s)).getUTCDay();
+const fmt=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+const money=n=>(Math.round(n)||0).toLocaleString('de-DE')+' €';
+const r6=x=>Math.round(x*1e6)/1e6;
+function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms)}
+function parseDur(v){v=String(v).trim().replace(',','.');const m=v.match(/^(\d+(?:\.\d+)?)\s*(d|days?|dana?|h|hrs?|hours?|sati?|w|wks?|weeks?)?\??$/i);if(!m)return null;const n=+m[1],u=(m[2]||'d').toLowerCase();return u[0]==='h'||u[0]==='s'?n/8:u[0]==='w'?n*5:n}
+function fmtDur(d){if(d===0)return '0 days';if(d<1)return r6(d*8)+' hrs';const n=r6(d);return n+(n===1?' day':' days')}
+function fmtLag(l){if(!l)return '';const s=l>0?'+':'-',a=Math.abs(l);return s+(a<1?r6(a*8)+'h':r6(a)+'d')}
+
+/* ---------- state ---------- */
+const blank=()=>({start:'2026-11-16',status:null,exc:[],tasks:[],res:[],asg:[],nextUid:1,nextRid:1,baseline:false,
+  flags:{critical:false,summary:false,timeline:false,rows:false,statusLine:false},tl:[]});
+let P=blank(),C={},COST={},OVER={res:{},task:{}},TBY={},RBY={},WD=[],EXC=new Set(),UNDO=[],REDO=[];
+const UI={view:'gantt',sel:[],rsel:null,dayW:22,tab:'Task',step:-1,splitMode:false};
+const TEST=location.search.includes('test');
+const LS='projectUcionica.v1';
+function save(){if(TEST)return;try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
+function load(){try{const s=localStorage.getItem(LS);if(s)P=Object.assign(blank(),JSON.parse(s))}catch(e){}}
+function commit(fn){UNDO.push(JSON.stringify(P));if(UNDO.length>80)UNDO.shift();REDO=[];fn&&fn();save();render()}
+function undo(){if(!UNDO.length)return toast('Nema šta da se poništi');REDO.push(JSON.stringify(P));P=JSON.parse(UNDO.pop());save();render()}
+function redo(){if(!REDO.length)return;UNDO.push(JSON.stringify(P));P=JSON.parse(REDO.pop());save();render()}
+
+/* ---------- calendar ---------- */
+function buildCal(){EXC=new Set();P.exc.forEach(e=>{if(!e.from||!e.to)return;for(let d=e.from;d<=e.to;d=addDays(d,1))EXC.add(d)});
+  WD=[];let d=P.start;for(let i=0;WD.length<500&&i<1200;i++,d=addDays(d,1))if(isWork(d))WD.push(d)}
+const isWork=d=>{const w=dow(d);return w>0&&w<6&&!EXC.has(d)};
+function wIdx(d){if(d<=WD[0])return 0;let lo=0,hi=WD.length;while(lo<hi){const m=(lo+hi)>>1;if(WD[m]<d)lo=m+1;else hi=m}return lo}
+const wCount=d=>wIdx(addDays(d,1));
+const WDk=k=>WD[Math.max(0,Math.min(WD.length-1,k))];
+
+/* ---------- scheduling ---------- */
+const isSumIdx=i=>!!P.tasks[i+1]&&P.tasks[i+1].lvl>P.tasks[i].lvl;
+const hasSplit=t=>t.split&&t.split.after>0&&t.split.after<t.dur&&t.split.gap>0;
+const span=t=>t.dur+(hasSplit(t)?t.split.gap:0);
+function intervals(t){const c=C[t.uid];if(hasSplit(t))return[[c.es,c.es+t.split.after],[c.es+t.split.after+t.split.gap,c.ef]];return[[c.es,c.ef]]}
+function schedule(){
+  buildCal();C={};const T=P.tasks;
+  T.forEach((t,i)=>C[t.uid]={es:0,ef:0,sum:isSumIdx(i),ms:false});
+  for(let pass=0;pass<200;pass++){let ch=false;
+    for(const t of T){const c=C[t.uid];if(c.sum)continue;const sp=span(t);let es,fromC=false;
+      if(t.ct==='MSO'&&t.cd){es=wIdx(t.cd);fromC=true}
+      else{let pm=0;for(const p of t.preds){const q=C[p.uid];if(!q)continue;const b=p.type==='FS'?q.ef+p.lag:p.type==='SS'?q.es+p.lag:p.type==='FF'?q.ef+p.lag-sp:q.es+p.lag-sp;if(b>pm)pm=b}
+        es=pm;if(t.ct==='SNET'&&t.cd){const b=wIdx(t.cd);if(b>pm){es=b;fromC=true}}
+        es+=t.delay||0}
+      es=r6(Math.max(0,es));const ef=r6(es+sp);if(c.es!==es||c.ef!==ef){c.es=es;c.ef=ef;ch=true}c.ms=fromC}
+    for(let i=T.length-1;i>=0;i--){const c=C[T[i].uid];if(!c.sum)continue;let es=Infinity,ef=-Infinity;
+      for(let j=i+1;j<T.length&&T[j].lvl>T[i].lvl;j++)if(T[j].lvl===T[i].lvl+1){const q=C[T[j].uid];es=Math.min(es,q.es);ef=Math.max(ef,q.ef)}
+      if(c.es!==es||c.ef!==ef){c.es=es;c.ef=ef;ch=true}}
+    if(!ch)break}
+  // backward pass (critical path, total slack; deadlines count like in Project)
+  const leaves=T.filter(t=>!C[t.uid].sum),LF={};const fin=leaves.reduce((m,t)=>Math.max(m,C[t.uid].ef),0);C.fin=fin;
+  leaves.forEach(t=>{let lf=fin;if(t.dl)lf=Math.min(lf,wCount(t.dl));if(t.ct==='FNLT'&&t.cd)lf=Math.min(lf,wCount(t.cd));if(t.ct==='MSO')lf=C[t.uid].ef;LF[t.uid]=lf});
+  for(let pass=0;pass<200;pass++){let ch=false;
+    for(const s of leaves){const lfs=LF[s.uid],lss=lfs-span(s);for(const p of s.preds){if(LF[p.uid]==null)continue;const sp=span(TBY[p.uid]);
+      const b=p.type==='FS'?lss-p.lag:p.type==='SS'?lss-p.lag+sp:p.type==='FF'?lfs-p.lag:lfs-p.lag+sp;if(b<LF[p.uid]-1e-9){LF[p.uid]=b;ch=true}}}
+    if(!ch)break}
+  leaves.forEach(t=>{const c=C[t.uid];c.slack=r6(LF[t.uid]-c.ef);c.crit=c.slack<1e-6});
+  T.forEach((t,i)=>{const c=C[t.uid];if(!c.sum)return;c.crit=false;for(let j=i+1;j<T.length&&T[j].lvl>t.lvl;j++)if(C[T[j].uid].crit&&!C[T[j].uid].sum){c.crit=true;break}});
+}
+const dStart=c=>c.ef-c.es<1e-9?dEnd(c):WDk(Math.floor(c.es+1e-9));
+function dEnd(c){if(c.ef-c.es<1e-9)return c.ms?WDk(Math.floor(c.es+1e-9)):WDk(Math.ceil(c.es-1e-9)-1);return WDk(Math.ceil(c.ef-1e-9)-1)}
+const finDate=()=>WDk(Math.ceil((C.fin||0)-1e-9)-1);
+const late=t=>{const c=C[t.uid];return{dl:t.dl&&c.ef>wCount(t.dl)+1e-9,fnlt:t.ct==='FNLT'&&t.cd&&c.ef>wCount(t.cd)+1e-9}};
+
+/* ---------- cost & resources ---------- */
+function rateAt(r,tbl,date){const rows=((r.rates||{})[tbl]||[]).filter(x=>x&&(x.std!==''||x.ovt!=='')&&(!x.from||x.from<=date)).sort((a,b)=>(a.from||'').localeCompare(b.from||''));
+  return rows.length?rows[rows.length-1]:{std:0,ovt:0}}
+const stdA=r=>+(rateAt(r,'A','9999').std)||0;
+function asgCost(a){const t=TBY[a.task],r=RBY[a.res];if(!t||!r||!C[t.uid])return 0;
+  if(r.type==='Cost')return +a.cost||0;if(r.type==='Material')return a.units*(+rateAt(r,'A',P.start).std||0);
+  return a.units*t.dur*8*(+rateAt(r,a.tbl||'A',dStart(C[t.uid])).std||0)}
+function computeCost(){COST={total:0,work:0};P.tasks.forEach(t=>COST[t.uid]=0);
+  P.asg.forEach(a=>{if(COST[a.task]==null)return;COST[a.task]+=asgCost(a);const r=RBY[a.res],t=TBY[a.task];if(r&&r.type==='Work')COST.work+=a.units*t.dur*8});
+  for(let i=P.tasks.length-1;i>=0;i--){const t=P.tasks[i];if(!C[t.uid].sum)continue;let s=0;for(let j=i+1;j<P.tasks.length&&P.tasks[j].lvl>t.lvl;j++)if(P.tasks[j].lvl===t.lvl+1)s+=COST[P.tasks[j].uid];COST[t.uid]=s}
+  P.tasks.forEach(t=>{if(!C[t.uid].sum)COST.total+=COST[t.uid]})}
+function addUse(m,t,u){for(const[a,b]of intervals(t))for(let k=Math.floor(a+1e-9);k<Math.ceil(b-1e-9);k++){const ov=Math.min(b,k+1)-Math.max(a,k);if(ov>1e-9)m[k]=(m[k]||0)+u*ov*8}}
+function computeOver(){const U={};P.res.forEach(r=>U[r.uid]={});
+  P.asg.forEach(a=>{const r=RBY[a.res],t=TBY[a.task];if(!r||!t||r.type!=='Work'||C[t.uid].sum)return;addUse(U[r.uid],t,a.units)});
+  OVER={res:{},task:{},U};P.res.forEach(r=>{if(r.type!=='Work')return;const cap=(r.max??1)*8+1e-6;const days=Object.keys(U[r.uid]).filter(k=>U[r.uid][k]>cap).map(Number);if(days.length)OVER.res[r.uid]=days});
+  P.asg.forEach(a=>{const days=OVER.res[a.res],t=TBY[a.task];if(!days||!t||C[t.uid].sum)return;if(intervals(t).some(([x,y])=>days.some(k=>k+1>x+1e-9&&k<y-1e-9)))OVER.task[t.uid]=true})}
+function firstConflict(){const order=P.tasks.filter(t=>!C[t.uid].sum).sort((a,b)=>C[a.uid].es-C[b.uid].es||P.tasks.indexOf(a)-P.tasks.indexOf(b));const use={};
+  for(const t of order){let bad=false;const tmp=[];
+    for(const a of P.asg){if(a.task!==t.uid)continue;const r=RBY[a.res];if(!r||r.type!=='Work')continue;const cap=(r.max??1)*8+1e-6,m={};addUse(m,t,a.units);
+      if(Object.values(m).some(h=>h>cap))continue;const cur=use[r.uid]||(use[r.uid]={});if(t.ct!=='MSO'&&Object.keys(m).some(k=>(cur[k]||0)+m[k]>cap))bad=true;tmp.push([cur,m])}
+    if(bad)return t;tmp.forEach(([cur,m])=>{for(const k in m)cur[k]=(cur[k]||0)+m[k]})}return null}
+function levelAll(){P.tasks.forEach(t=>t.delay=0);for(let i=0;i<400;i++){analyze();const t=firstConflict();if(!t)break;t.delay=(t.delay||0)+1}}
+function analyze(){TBY={};P.tasks.forEach(t=>TBY[t.uid]=t);RBY={};P.res.forEach(r=>RBY[r.uid]=r);schedule();computeCost();computeOver()}
+function setBaseline(){analyze();P.tasks.forEach(t=>{const c=C[t.uid];t.bs=dStart(c);t.bf=dEnd(c);t.bc=COST[t.uid]});P.baseline=true;P.bTotal=COST.total;P.bFin=finDate()}
+
+/* ---------- predecessors text ---------- */
+function predText(t){const idOf={};P.tasks.forEach((x,i)=>idOf[x.uid]=i+1);
+  return t.preds.filter(p=>idOf[p.uid]).map(p=>idOf[p.uid]+(p.type==='FS'&&!p.lag?'':p.type)+fmtLag(p.lag)).join(';')}
+function parsePreds(txt,self){const out=[];for(const part of String(txt).split(/[;,]/).map(s=>s.trim()).filter(Boolean)){
+  const m=part.match(/^(\d+)\s*(FS|SS|FF|SF)?\s*(?:([+-])\s*(\d+(?:[.,]\d+)?)\s*(d|h|days?|hrs?|dana?|sati?)?)?$/i);if(!m)throw Error('Ne razumem "'+part+'". Primer: 3, 3SS, 6FS+1d, 5FF-2d');
+  const t=P.tasks[+m[1]-1];if(!t)throw Error('Ne postoji zadatak sa ID '+m[1]);if(t.uid===self)throw Error('Zadatak ne može da zavisi od samog sebe');
+  let lag=0;if(m[3]){lag=+m[4].replace(',','.');if(/^[hs]/i.test(m[5]||''))lag/=8;if(m[3]==='-')lag=-lag}
+  out.push({uid:t.uid,type:(m[2]||'FS').toUpperCase(),lag})}return out}
+
+/* ---------- example data (domaći „Company Success“) ---------- */
+const EX=[[1,1,'1. Prostor, dobavljači i pozivnice',1,''],[2,2,'Izbor i rezervacija prostora',3,''],[3,2,'Angažovanje keteringa',2,'2'],[4,2,'Angažovanje dekoracije',2,'3SS'],[5,2,'Angažovanje tehničke opreme',2,'3SS'],[6,2,'Izrada pozivnica',2,'2'],[7,2,'Slanje pozivnica',1,'6FS+1d'],[8,2,'Prostor i dobavljači potvrđeni',0,'3;4;5'],
+[9,1,'2. Program događaja',1,''],[10,2,'Govori',2,'8'],[11,2,'Zabavne aktivnosti',3,'10SS+1d'],[12,2,'Nagradne igre',2,'10'],[13,2,'Odobrenje programa (klijent)',1,'11;12'],
+[14,1,'3. Tehnička oprema i podrška',1,''],[15,2,'Ozvučenje i svetla',2,'13'],[16,2,'Projektori i multimedijalne prezentacije',2,'15SS'],[17,2,'Testiranje tehnike',1,'15;16'],[18,2,'Buffer – korekcije i prilagođavanja',2,'17'],
+[19,1,'4. Materijali, osoblje, logistika',1,''],[20,2,'Materijali za goste',3,'13'],[21,2,'Koordinacija osoblja',2,'13'],[22,2,'Logistika transporta',2,'13'],[23,2,'Finalna proba i testiranje',1,'18;20;21;22'],
+[24,1,'5. Ugostiteljstvo i ketering',1,''],[25,2,'Meni (obroci)',2,'8'],[26,2,'Izbor pića',1,'25SS'],[27,2,'Specijalni zahtevi gostiju',1,'7;25'],[28,2,'Finalna potvrda broja gostiju',1,'27'],
+[29,1,'6. Događaj i zatvaranje',1,''],[30,2,'Završni sastanak pred događaj',0,'23;28'],[31,2,'Proslava „Company Success“',1,'30'],[32,2,'Evaluacija događaja',2,'31'],[33,2,'Izveštaj projekta',1,'32'],[34,2,'Kraj projekta',0,'33']];
+const EXR=[[1,'Projektni menadžer','Work',30,45,1],[2,'Event koordinator','Work',22,33,1],[3,'Asistent','Work',15,22,1],
+[4,'Tehničar','Work',25,35,.5,'','Spoljni saradnik, dostupan 50% radnog vremena (Max units 50%). Standard 25 €/h, prekovremeno 35 €/h; od 01.12.2026. nova cena 40 €/h (50 €/h prekovremeno).'],
+[5,'Osoblje','Work',12,18,3],[6,'Pozivnice','Material',2,0,1,'kom'],[7,'Dekoracija (paket)','Material',1500,0,1,'paket'],[8,'Zakup prostora','Cost'],[9,'Ketering usluga','Cost'],[10,'Najam tehnike','Cost']];
+const EXA=[[2,1,1],[6,1,1],[10,1,1],[12,1,1],[13,1,1],[21,1,1],[32,1,1],[33,1,1],[3,2,1],[11,2,1],[20,2,1],[23,2,1],[31,2,1],[25,3,1],[27,3,1],[28,3,1],[16,3,1],
+[5,4,.5],[15,4,.5],[17,4,.5],[18,4,.5],[4,5,1],[26,5,1],[7,5,1],[22,5,1],[23,5,2],[31,5,3],[7,6,150],[4,7,1],[2,8,1,7000],[28,9,1,10000],[5,10,1,2500]];
+const newTask=(o={})=>Object.assign({uid:P.nextUid++,name:'Novi zadatak',lvl:1,dur:1,preds:[],ct:'ASAP',cd:null,dl:null,notes:'',split:null,rec:null,delay:0},o);
+const isExample=()=>P.tasks.length>=34&&P.tasks.some(t=>t.uid===16&&/^Projektori/.test(t.name));
+function exTasks(){P.tasks=EX.map(([id,lvl,name,dur])=>newTask({uid:id,name,lvl,dur}));P.nextUid=Math.max(P.nextUid,35)}
+function exRes(){P.res=EXR.map(([uid,name,type,std,ovt,max,label,notes])=>({uid,name,type,max:max??1,label:label||'',notes:notes||'',
+  rates:{A:type==='Cost'?[]:[{from:'',std,ovt}].concat(uid===4?[{from:'2026-12-01',std:40,ovt:50}]:[])}}));P.nextRid=11;P.asg=[]}
+function makeRecurring(name,hours,wd,from,to,decide){const occ=[];for(let d=from;d<=to;d=addDays(d,1)){if(dow(d)!==wd)continue;
+  if(!isWork(d)){const act=decide(d);if(act==='skip')continue;let p=addDays(d,-1);while(!isWork(p))p=addDays(p,-1);occ.push(p)}else occ.push(d)}
+  if(!occ.length)return false;const lvl=1;const sumT=newTask({name,lvl,dur:hours/8,rec:{wd,from,to,h:hours},notes:'Rekurentni zadatak (svakog '+DAYN[wd]+'), '+hours+'h. Pojave koje padaju na neradne dane su preskočene ili pomerene.'});
+  const kids=occ.map((d,i)=>newTask({name:name+' '+(i+1),lvl:lvl+1,dur:hours/8,ct:'SNET',cd:d}));return[sumT,...kids]}
+const DAYN=['nedelje','ponedeljka','utorka','srede','četvrtka','petka','subote'];
+
+/* ---------- tutorial ---------- */
+const STEPS=[
+ {t:'Datum početka projekta',tab:'Project',cmd:'pinfo',path:'Project > Project Information > Start date = 16.11.2026',
+  why:'Ceo plan se računa unapred od ovog datuma (Schedule from: Project Start Date).',
+  check:()=>P.start==='2026-11-16',do:()=>{P.start='2026-11-16'}},
+ {t:'Neradni dani klijenta (03–05.12.)',tab:'Project',cmd:'cwt',path:'Project > Change Working Time > tab Exceptions > Name „Klijent nedostupan“, Start 03.12.2026, Finish 05.12.2026 (Details… > Nonworking)',
+  why:'Brief kaže da tim klijenta tada nije dostupan. Project preskače te dane i sam pomera zadatke (osenčeni su u Gantt-u).',
+  check:()=>!isWork('2026-12-03')&&!isWork('2026-12-04'),do:()=>{P.exc.push({name:'Klijent nedostupan',from:'2026-12-03',to:'2026-12-05'})}},
+ {t:'Faze i zadaci (WBS)',tab:'Task',cmd:'ind',path:'Gantt Chart: kucaj Task Name i Duration; podzadatke uvuci sa Task > Indent (Alt+Shift+→)',
+  why:'Svaka od 6 faza iz brief-a postaje summary task, a ispod nje su konkretni zadaci. Summary trajanje se računa samo.',
+  hint:'U klonu: dvoklik na praznu ćeliju na dnu tabele dodaje zadatak, dvoklik na Duration menja trajanje.',
+  check:()=>P.tasks.filter((t,i)=>isSumIdx(i)).length>=6&&P.tasks.length>=25,do:exTasks},
+ {t:'Veze između zadataka + lag',tab:'Task',cmd:'link',path:'Kolona Predecessors: 3 (FS), 3SS, 6FS+1d — ili Task > Link the Selected Tasks; tip i lag: dvoklik na strelicu ili Task Information > Predecessors',
+  why:'Zahtev: najmanje 2 vrste veza (ovde FS i SS) i bar jedan lead/lag (+1d za štampu pozivnica, SS+1d za zabavni program).',
+  check:()=>new Set(P.tasks.flatMap(t=>t.preds.map(p=>p.type))).size>=2&&P.tasks.some(t=>t.preds.some(p=>p.lag)),
+  do:()=>{if(!isExample())exTasks();EX.forEach(([id,,,,pr])=>{P.tasks.find(t=>t.uid===id).preds=pr?parsePreds(pr,id):[]})}},
+ {t:'Milestone-i',tab:'Task',cmd:'ms',path:'Duration = 0 (ili Task > Milestone)',
+  why:'Ključne tačke: „Prostor i dobavljači potvrđeni“, „Završni sastanak pred događaj“ (zahtev iz brief-a) i „Kraj projekta“. U Gantt-u su ◆.',
+  check:()=>P.tasks.filter((t,i)=>t.dur===0&&!isSumIdx(i)).length>=3,do:()=>{if(!isExample())exTasks();[8,30,34].forEach(u=>P.tasks.find(t=>t.uid===u).dur=0)}},
+ {t:'Deadline i constraint-i',tab:'Task',cmd:'info',path:'Dvoklik na zadatak > Task Information > Advanced: Deadline / Constraint type + Constraint date',
+  why:'„Finalna proba“ ima Deadline 10.12. „Završni sastanak“ i „Proslava“ imaju Start No Earlier Than 14.12. i 15.12. „Izveštaj“ ima Finish No Later Than 20.12. (constraint iz brief-a).',
+  check:()=>P.tasks.some(t=>t.dl)&&P.tasks.some(t=>t.ct==='FNLT'),
+  do:()=>{if(!isExample())exTasks();const g=u=>P.tasks.find(t=>t.uid===u);g(23).dl='2026-12-10';Object.assign(g(30),{ct:'SNET',cd:'2026-12-14'});Object.assign(g(31),{ct:'SNET',cd:'2026-12-15'});Object.assign(g(33),{ct:'FNLT',cd:'2026-12-20'})}},
+ {t:'Rekurentni zadatak – statusni sastanak',tab:'Task',cmd:'rec',path:'Task > Task ▾ > Recurring Task… > Weekly, Thursday, Start 19.11.2026, End by 10.12.2026, Duration 1h',
+  why:'Nedeljni sastanci četvrtkom. 03.12. je neradni dan, pa Project pita šta da radi sa tom pojavom: izaberi da je preskoči i to objasni u Notes.',
+  check:()=>P.tasks.some(t=>t.rec),do:()=>{buildCal();const r=makeRecurring('Nedeljni statusni sastanak',1,4,'2026-11-19','2026-12-10',()=>'skip');if(r)P.tasks.push(...r)}},
+ {t:'Splitovan zadatak',tab:'Task',cmd:'split',path:'Task > Split Task (makaze) > klik na traku „Projektori…“ i prevuci desni deo za 1 dan',
+  why:'Rad na projektorima je prekinut na jedan dan (čeka se oprema). Traka dobija tačkasti prekid.',
+  hint:'U klonu: uključi ✂ Split Task, klikni na traku posle prvog dana. Desni deo se posle može prevlačiti mišem.',
+  check:()=>P.tasks.some(t=>hasSplit(t)),do:()=>{if(!isExample())exTasks();P.tasks.find(t=>t.uid===16).split={after:1,gap:1}}},
+ {t:'Resursi – sva tri tipa',tab:'Resource',cmd:'vres',path:'View > Resource Sheet: Type = Work / Material / Cost. Tehničar: dvoklik > General: Max units 50%; Costs > Rate table A: 25 €/h Std, 35 €/h Ovt, drugi red Effective Date 01.12.2026 → 40 €/h; tab Notes',
+  why:'Work = ljudi (plaćeni po satu), Material = pozivnice i dekoracija (po komadu), Cost = prostor, ketering, najam (fiksni iznos, ne zavisi od sati).',
+  check:()=>['Work','Material','Cost'].every(ty=>P.res.some(r=>r.type===ty))&&P.res.some(r=>r.type==='Work'&&(r.max??1)!==1&&r.notes&&((r.rates.A||[]).length>1||(r.rates.A||[]).some(x=>+x.ovt&&+x.ovt!==+x.std))),
+  do:exRes},
+ {t:'Dodela resursa',tab:'Resource',cmd:'assign',path:'Resource > Assign Resources (Alt+F10): izaberi resurs > Assign; za Cost resurs upiši iznos u kolonu Cost',
+  why:'Tek kada su resursi dodeljeni, Project računa trošak. Prostor 7.000 €, ketering 10.000 € i tehnika 2.500 € su fiksni.',
+  check:()=>P.asg.length>=10&&P.asg.some(a=>RBY[a.res]?.type==='Cost'&&+a.cost>0)&&P.asg.some(a=>RBY[a.res]?.type==='Material'),
+  do:()=>{if(!isExample())exTasks();if(P.res.length<10)exRes();P.asg=EXA.map(([task,res,units,cost])=>({task,res,units,cost:cost||0,tbl:'A'}))}},
+ {t:'Preopterećenje resursa',tab:'Resource',cmd:'level',path:'Resource > Level All (indikator ⚠ u koloni Indicators nestaje)',
+  why:'Ako jedna osoba ima dva zadatka istog dana preko svog Max units, Project ga pomera. Proveri i View > Resource Usage (crvene ćelije).',
+  check:()=>!Object.keys(OVER.res).length,do:levelAll},
+ {t:'Notes na zadacima',tab:'Task',cmd:'notes',path:'Task > Notes (ili desni klik na zadatak > Notes)',
+  why:'Zahtev: dodatne informacije u Notes polju za najmanje 3 zadatka. Ikonica 📝 se pojavljuje u Indicators koloni.',
+  check:()=>P.tasks.filter(t=>t.notes).length>=3,
+  do:()=>{if(!isExample())exTasks();const n={2:'Rezervacija zahteva avans 30%; potvrda prostora je preduslov za sve dobavljače.',7:'Lag 1 dan: štampa pozivnica pre slanja. Rok za RSVP: 01.12.',18:'Rezerva vremena (buffer) za korekcije zvuka, svetla i prezentacija pre finalne probe.',27:'Alergije, vegetarijanski/veganski obroci i bezalkoholna pića – prema odgovorima na pozivnice.'};for(const u in n)P.tasks.find(t=>t.uid==u).notes=n[u]}},
+ {t:'Kritična putanja, Timeline, ukupni trošak',tab:'Format',cmd:'crit',path:'Format > ☑ Critical Tasks; View > ☑ Timeline + desni klik > Add to Timeline; Format > ☑ Project Summary Task; Project > Project Information > Statistics',
+  why:'Crvene trake su aktivnosti čije kašnjenje pomera ceo plan. Red 0 (Project Summary) pokazuje ukupan trošak, koji mora biti ≤ 30.000 €.',
+  check:()=>P.flags.critical&&P.flags.timeline&&P.tl.length>0&&P.flags.summary&&COST.total<=30000,
+  do:()=>{P.flags.critical=P.flags.timeline=P.flags.summary=true;if(!P.tl.length)P.tl=P.tasks.filter((t,i)=>(isSumIdx(i)&&t.lvl===1&&!t.rec)||(t.dur===0)).map(t=>t.uid)}},
+ {t:'Bazni plan (Baseline)',tab:'Project',cmd:'base',path:'Project > Set Baseline > Set Baseline > Baseline, Entire project > OK; pregled: View > Tracking Gantt',
+  why:'Baseline zamrzava planirane datume i troškove, da bi se kasnije poredilo stvarno stanje sa planom (sive trake u Tracking Gantt-u).',
+  check:()=>P.baseline,do:setBaseline},
+ {t:'Status datum i gridlines',tab:'Project',cmd:'sd',path:'Project > Status Date = 30.11.2026; Format > Gridlines > Gridlines… > Status Date (crvena isprekidana) i Gantt Rows',
+  why:'Status datum je trenutak na koji se izveštava napredak. Linija u Gantt-u pokazuje šta je trebalo da bude završeno do tada.',
+  check:()=>!!P.status&&P.flags.statusLine,do:()=>{P.status='2026-11-30';P.flags.statusLine=true;P.flags.rows=true}},
+];
+function doStep(n){commit(()=>{for(let k=0;k<=n;k++){analyze();if(k===n||!STEPS[k].check())STEPS[k].do()}analyze()})}
+function loadExample(){P=blank();for(const s of STEPS){analyze();s.do()}analyze()}
+function requirements(){const types=new Set(P.tasks.flatMap(t=>t.preds.map(p=>p.type)));const leaf=t=>!C[t.uid]?.sum;
+  return[['Najmanje 2 vrste veza ('+([...types].join(', ')||'–')+')',types.size>=2],['Lead ili lag',P.tasks.some(t=>t.preds.some(p=>p.lag))],
+  ['Work, Material i Cost resursi (dodeljeni)',['Work','Material','Cost'].every(ty=>P.asg.some(a=>RBY[a.res]?.type===ty))],
+  ['Rekurentni zadatak',P.tasks.some(t=>t.rec)],['Splitovan zadatak',P.tasks.some(hasSplit)],['Milestone',P.tasks.some(t=>leaf(t)&&t.dur===0)],
+  ['Notes na ≥3 zadatka',P.tasks.filter(t=>t.notes).length>=3],['Bazni plan sačuvan',P.baseline],['Gridlines + status datum',!!P.status&&P.flags.statusLine],
+  ['Radni resurs: 2 cene + Max units + Note',STEPS[8].check()],['Neradni period 03–05.12.',!isWork('2026-12-03')&&!isWork('2026-12-04')],
+  ['Deadline i constraint',P.tasks.some(t=>t.dl)&&P.tasks.some(t=>t.ct!=='ASAP')],['Nijedan deadline/constraint nije prekršen',P.tasks.every(t=>{const l=late(t);return!l.dl&&!l.fnlt})],
+  ['Kraj projekta ≤ 20.12.2026',P.tasks.length>0&&finDate()<='2026-12-20'],['Ukupan trošak ≤ 30.000 € ('+money(COST.total)+')',P.tasks.length>0&&COST.total<=30000],
+  ['Kritična putanja prikazana',P.flags.critical],['Timeline prikazan',P.flags.timeline&&P.tl.length>0],['Nema preopterećenih resursa',!Object.keys(OVER.res).length]]}
+function renderTut(){const el=$('#tut');if(UI.step<0){el.hidden=true;return}el.hidden=false;const n=UI.step;
+  const dots='<div class="dots">'+STEPS.map((s,i)=>`<span class="${s.check()?'ok':''} ${i===n?'cur':''}" data-step="${i}" title="${esc(s.t)}">${i+1}</span>`).join('')+`<span class="${n===STEPS.length?'cur':''}" data-step="${STEPS.length}" title="Checklista">✓</span></div>`;
+  if(n===STEPS.length){const req=requirements();el.innerHTML=`<b>Tutorial</b> · checklista zahteva${dots}<h3>Provera zahteva iz brief-a</h3><ul class="chk">${req.map(([l,ok])=>`<li>${ok?'✅':'❌'} ${esc(l)}</li>`).join('')}</ul>
+   <p class="muted">${req.filter(r=>r[1]).length}/${req.length} ispunjeno.</p><div class="btns"><button class="btn" data-tut="prev">‹ Nazad</button><button class="btn pri" data-cmd="export">Export XML</button><button class="btn" data-tut="close">Zatvori</button></div>`;return}
+  const s=STEPS[n],ok=s.check();
+  el.innerHTML=`<b>Tutorial</b> · korak ${n+1}/${STEPS.length}${dots}<h3>${esc(s.t)}</h3><div class="muted">U pravom MS Project-u:</div><div class="path">${esc(s.path)}</div>
+   <p><b>Zašto:</b> ${esc(s.why)}</p>${s.hint?`<div class="hint">${esc(s.hint)}</div>`:''}<p class="muted">Dugme koje treba kliknuti trepće na ribbonu (tab <b>${s.tab}</b>).</p>
+   <div class="st">${ok?'✅ Urađeno':'○ Još nije urađeno'}</div>
+   <div class="btns"><button class="btn" data-tut="prev" ${n?'':'disabled'}>‹ Nazad</button><button class="btn" data-tut="do">Uradi umesto mene</button><button class="btn pri" data-tut="next">Dalje ›</button></div>`}
+$('#tut').addEventListener('click',e=>{const d=e.target.closest('[data-step]');if(d){gotoStep(+d.dataset.step);return}const b=e.target.closest('[data-tut]');if(!b)return;const a=b.dataset.tut;
+  if(a==='prev')gotoStep(UI.step-1);if(a==='next')gotoStep(UI.step+1);if(a==='close'){UI.step=-1;render()}if(a==='do'){doStep(UI.step);toast('Urađeno: '+STEPS[UI.step].t)}});
+function gotoStep(n){UI.step=Math.max(0,Math.min(STEPS.length,n));if(UI.step<STEPS.length)UI.tab=STEPS[UI.step].tab;render()}
+
+/* ---------- ribbon ---------- */
+const RIB={
+ File:[['load','Učitaj gotov primer','📂'],['tutorial','Tutorial','🎓'],['import','Import XML','📥'],['export','Export XML','📤'],['new','Novi projekat','🗋']],
+ Task:[['ins','Insert Task','＋'],['del','Delete Task','✕'],['ms','Milestone','◆'],['rec','Recurring Task','↻'],['ind','Indent','⇥'],['out','Outdent','⇤'],['link','Link Tasks','🔗'],['unlink','Unlink','⛓'],['split','Split Task','✂'],['info','Task Information','ⓘ'],['notes','Notes','📝'],['tladd','Add to Timeline','⊞'],['undo','Undo','↶'],['redo','Redo','↷']],
+ Resource:[['vres','Resource Sheet','👥'],['assign','Assign Resources','👤'],['rinfo','Resource Information','ⓘ'],['addres','Add Resource','＋'],['level','Level All','⚖'],['clearlev','Clear Leveling','⟲']],
+ Project:[['pinfo','Project Information','ⓘ'],['cwt','Change Working Time','📅'],['base','Set Baseline','▭'],['clearbase','Clear Baseline','▯'],['sd','Status Date','📍'],['stats','Statistics','Σ']],
+ View:[['vgantt','Gantt Chart','▤'],['vtrack','Tracking Gantt','▥'],['vres','Resource Sheet','👥'],['vusage','Resource Usage','▦'],['vcal','Calendar','🗓'],['tl','Timeline','⏤'],['zin','Zoom In','🔍'],['zout','Zoom Out','🔎']],
+ Format:[['crit','Critical Tasks','🟥'],['psum','Project Summary Task','Σ'],['grid','Gridlines','▦'],['tl','Timeline','⏤']]};
+function isOn(id){return{crit:P.flags.critical,psum:P.flags.summary,tl:P.flags.timeline,split:UI.splitMode,vgantt:UI.view==='gantt',vtrack:UI.view==='track',vres:UI.view==='res',vusage:UI.view==='usage',vcal:UI.view==='cal',tutorial:UI.step>=0}[id]}
+function renderRibbon(){$('#tabs').innerHTML=Object.keys(RIB).map(k=>`<button class="${k===UI.tab?'on':''} ${k==='File'?'file':''}" data-tab="${k}">${k}</button>`).join('');
+  const tgt=UI.step>=0&&UI.step<STEPS.length?STEPS[UI.step].cmd:null;
+  $('#ribbon').innerHTML=RIB[UI.tab].map(([id,l,ic])=>`<button data-cmd="${id}" class="${isOn(id)?'on':''} ${id===tgt?'pulse':''}" title="${esc(l)}"><span class="ic">${ic}</span>${esc(l)}</button>`).join('')}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){UI.tab=b.dataset.tab;renderRibbon()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(b&&!b.closest('#modal'))cmd(b.dataset.cmd)});
+
+/* ---------- commands ---------- */
+const selIdx=()=>UI.sel.map(u=>P.tasks.findIndex(t=>t.uid===u)).filter(i=>i>=0).sort((a,b)=>a-b);
+function subtreeEnd(i){let j=i+1;while(j<P.tasks.length&&P.tasks[j].lvl>P.tasks[i].lvl)j++;return j}
+function needSel(){if(!selIdx().length){toast('Prvo izaberi zadatak (klik na red u tabeli)');return false}return true}
+function cmd(id){const si=selIdx(),t0=P.tasks[si[0]];
+ switch(id){
+ case 'load':if(!P.tasks.length||confirm('Zameniti trenutni plan gotovim primerom?'))commit(loadExample);break;
+ case 'tutorial':if(UI.step>=0)UI.step=-1;else gotoStep(0);render();break;
+ case 'import':$('#file').click();break;
+ case 'export':exportXML();break;
+ case 'new':if(confirm('Obrisati ceo plan i početi od nule?'))commit(()=>{P=blank();UI.sel=[]});break;
+ case 'ins':case 'ms':commit(()=>{const at=si.length?si[0]:P.tasks.length;const prev=P.tasks[at]||P.tasks[at-1];const t=newTask({lvl:prev?prev.lvl:1,dur:id==='ms'?0:1,name:id==='ms'?'Milestone':'Novi zadatak'});P.tasks.splice(at,0,t);UI.sel=[t.uid]});break;
+ case 'del':if(!needSel())break;commit(()=>{const kill=new Set();si.forEach(i=>{for(let j=i;j<subtreeEnd(i);j++)kill.add(P.tasks[j].uid)});P.tasks=P.tasks.filter(t=>!kill.has(t.uid));P.tasks.forEach(t=>t.preds=t.preds.filter(p=>!kill.has(p.uid)));P.asg=P.asg.filter(a=>!kill.has(a.task));P.tl=P.tl.filter(u=>!kill.has(u));UI.sel=[]});break;
+ case 'ind':case 'out':if(!needSel())break;commit(()=>{const done=new Set();for(const i of si){const t=P.tasks[i];if(done.has(t.uid))continue;
+   if(id==='ind'&&(i===0||t.lvl>P.tasks[i-1].lvl))continue;if(id==='out'&&t.lvl<=1)continue;for(let j=i;j<subtreeEnd(i);j++){const x=P.tasks[j];if(!done.has(x.uid)){x.lvl+=id==='ind'?1:-1;done.add(x.uid)}}}
+   P.asg=P.asg.filter(a=>{const i=P.tasks.findIndex(t=>t.uid===a.task);return i>=0&&!isSumIdx(i)})});break;
+ case 'link':if(si.length<2){toast('Izaberi 2 ili više zadataka (Ctrl+klik), pa Link');break}commit(()=>{for(let k=1;k<si.length;k++){const a=P.tasks[si[k-1]],b=P.tasks[si[k]];if(!b.preds.some(p=>p.uid===a.uid))b.preds.push({uid:a.uid,type:'FS',lag:0})}});break;
+ case 'unlink':if(!needSel())break;commit(()=>{const s=new Set(UI.sel);if(s.size===1){const u=UI.sel[0];TBY[u].preds=[];P.tasks.forEach(t=>t.preds=t.preds.filter(p=>p.uid!==u))}else P.tasks.forEach(t=>{if(s.has(t.uid))t.preds=t.preds.filter(p=>!s.has(p.uid))})});break;
+ case 'split':UI.splitMode=!UI.splitMode;if(UI.splitMode)toast('Split mod: klikni na traku zadatka na mestu prekida (Esc za izlaz)');render();break;
+ case 'info':if(needSel())taskInfo(t0.uid);break;
+ case 'notes':if(needSel())taskInfo(t0.uid,4);break;
+ case 'tladd':if(!needSel())break;commit(()=>{UI.sel.forEach(u=>{const i=P.tl.indexOf(u);i<0?P.tl.push(u):P.tl.splice(i,1)});P.flags.timeline=true});break;
+ case 'undo':undo();break;case 'redo':redo();break;
+ case 'vgantt':UI.view='gantt';render();break;case 'vtrack':UI.view='track';render();break;case 'vres':UI.view='res';render();break;case 'vusage':UI.view='usage';render();break;case 'vcal':UI.view='cal';render();break;
+ case 'assign':if(needSel())assignDlg(t0.uid);break;
+ case 'addres':commit(()=>{const r={uid:P.nextRid++,name:'Novi resurs',type:'Work',max:1,label:'',notes:'',rates:{A:[{from:'',std:0,ovt:0}]}};P.res.push(r);UI.rsel=r.uid;UI.view='res'});break;
+ case 'rinfo':if(UI.rsel&&RBY[UI.rsel])resInfo(UI.rsel);else{UI.view='res';render();toast('Izaberi resurs u Resource Sheet-u (klik na red)')}break;
+ case 'level':commit(levelAll);toast(Object.keys(OVER.res).length?'Neka preopterećenja ne mogu da se reše pomeranjem':'Leveling završen');break;
+ case 'clearlev':commit(()=>P.tasks.forEach(t=>t.delay=0));break;
+ case 'pinfo':projInfo();break;case 'cwt':cwtDlg();break;case 'stats':statsDlg();break;case 'grid':gridDlg();break;
+ case 'base':commit(setBaseline);toast('Baseline sačuvan za ceo projekat');break;
+ case 'clearbase':commit(()=>{P.baseline=false;P.tasks.forEach(t=>{delete t.bs;delete t.bf;delete t.bc})});break;
+ case 'sd':openDlg('Status Date',`<label>Status date<input type="date" id="sd" value="${P.status||''}"></label><p class="muted">Liniju status datuma uključuješ u Format > Gridlines.</p>`,b=>commit(()=>P.status=$('#sd',b).value||null));break;
+ case 'rec':recDlg();break;
+ case 'crit':commit(()=>P.flags.critical=!P.flags.critical);break;case 'psum':commit(()=>P.flags.summary=!P.flags.summary);break;case 'tl':commit(()=>P.flags.timeline=!P.flags.timeline);break;
+ case 'zin':UI.dayW=Math.min(48,UI.dayW+6);render();break;case 'zout':UI.dayW=Math.max(8,UI.dayW-6);render();break;
+ }}
+
+/* ---------- dialogs ---------- */
+let DLG_OK=null;
+function openDlg(title,body,ok,wide){$('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=body;$('.dlg').classList.toggle('wide',!!wide);$('#modal').hidden=false;DLG_OK=ok;const f=$('#dlgBody input,#dlgBody select,#dlgBody textarea');f&&f.focus()}
+const closeDlg=()=>{$('#modal').hidden=true;DLG_OK=null};
+$('#dlgOk').onclick=()=>{try{if(DLG_OK&&DLG_OK($('#dlgBody'))===false)return;closeDlg()}catch(e){alert(e.message)}};
+$('#dlgCancel').onclick=$('#dlgX').onclick=closeDlg;
+const tabsHTML=(tabs,on=0)=>`<div class="tabs"><div class="tbs">${tabs.map(([l],i)=>`<button type="button" class="tb ${i===on?'on':''}" data-i="${i}">${l}</button>`).join('')}</div>${tabs.map(([,h],i)=>`<div class="tp" ${i===on?'':'hidden'}>${h}</div>`).join('')}</div>`;
+$('#dlgBody').addEventListener('click',e=>{const b=e.target.closest('.tb');if(b){const box=b.closest('.tabs');$$('.tb',box).forEach(x=>x.classList.toggle('on',x===b));$$('.tp',box).forEach((p,i)=>p.hidden=i!=b.dataset.i)}
+  if(e.target.closest('.rm'))e.target.closest('tr').remove();const a=e.target.closest('[data-add]');if(a)a.previousElementSibling.querySelector('tbody').insertAdjacentHTML('beforeend',ROW[a.dataset.add]())});
+const TYPES=['FS','SS','FF','SF'];
+const ROW={
+ pred:(p={})=>{const id=p.uid?P.tasks.findIndex(t=>t.uid===p.uid)+1:'';return`<tr><td><input class="pid" value="${id}"></td><td>${id?esc(P.tasks[id-1].name):''}</td><td><select class="pty">${TYPES.map(x=>`<option ${x===(p.type||'FS')?'selected':''}>${x}</option>`).join('')}</select></td><td><input class="plag" value="${fmtLag(p.lag||0)}" placeholder="+1d"></td><td><button type="button" class="rm">×</button></td></tr>`},
+ asg:(a={})=>`<tr><td><select class="ares">${P.res.map(r=>`<option value="${r.uid}" ${r.uid===a.res?'selected':''}>${esc(r.name)} (${r.type})</option>`).join('')}</select></td><td><input class="aun" value="${a.units??1}"></td><td><input class="acost" value="${a.cost||''}" placeholder="samo Cost"></td><td><select class="atbl">${'ABCDE'.split('').map(x=>`<option ${x===(a.tbl||'A')?'selected':''}>${x}</option>`).join('')}</select></td><td><button type="button" class="rm">×</button></td></tr>`,
+ exc:(e={})=>`<tr><td><input class="en" value="${esc(e.name||'Izuzetak')}"></td><td><input type="date" class="ef" value="${e.from||''}"></td><td><input type="date" class="et" value="${e.to||''}"></td><td><button type="button" class="rm">×</button></td></tr>`,
+ rate:(x={})=>`<tr><td><input type="date" class="rf" value="${x.from||''}"></td><td><input class="rs" value="${x.std??''}"></td><td><input class="ro" value="${x.ovt??''}"></td><td><button type="button" class="rm">×</button></td></tr>`};
+function taskInfo(uid,tab=0){const t=TBY[uid];if(!t)return;const sum=C[uid].sum,c=C[uid];
+ const gen=`<label>Name<input id="ti_n" value="${esc(t.name)}"></label>${sum?'<p class="muted">Summary task – trajanje se računa iz podzadataka.</p>':`<label>Duration<input id="ti_d" value="${fmtDur(t.dur)}"></label>`}
+  <p>Start: <b>${fmt(dStart(c))}</b> · Finish: <b>${fmt(dEnd(c))}</b> · Total slack: ${sum?'–':r6(c.slack)+'d'}</p>`;
+ const pre=sum?'<p class="muted">U ovom klonu veze idu na obične zadatke.</p>':`<table><thead><tr><th>ID</th><th>Task Name</th><th>Type</th><th>Lag</th><th></th></tr></thead><tbody>${t.preds.map(ROW.pred).join('')}</tbody></table><button type="button" class="btn" data-add="pred">+ Dodaj vezu</button>
+  <p class="muted">FS = Finish-to-Start, SS = Start-to-Start, FF = Finish-to-Finish, SF = Start-to-Finish. Lag: +1d (kašnjenje), -1d (lead).</p>`;
+ const res=sum?'<p class="muted">Resurse dodeli podzadacima.</p>':`<table><thead><tr><th>Resource</th><th>Units</th><th>Cost (€)</th><th>Rate tbl</th><th></th></tr></thead><tbody>${P.asg.filter(a=>a.task===uid).map(ROW.asg).join('')}</tbody></table><button type="button" class="btn" data-add="asg" ${P.res.length?'':'disabled'}>+ Dodaj resurs</button>
+  <p class="muted">Units: 1 = 100%, 0.5 = 50%; za Material = količina (npr. 150 kom).</p>`;
+ const adv=`<label>Constraint type<select id="ti_ct">${[['ASAP','As Soon As Possible'],['SNET','Start No Earlier Than'],['FNLT','Finish No Later Than'],['MSO','Must Start On']].map(([v,l])=>`<option value="${v}" ${t.ct===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Constraint date<input type="date" id="ti_cd" value="${t.cd||''}"></label><label>Deadline<input type="date" id="ti_dl" value="${t.dl||''}"></label>
+  ${sum?'':`<fieldset><legend>Split (prekid rada)</legend><label>Radnih dana pre prekida<input id="ti_sa" type="number" min="0" value="${t.split?.after||0}"></label><label>Trajanje prekida (dana)<input id="ti_sg" type="number" min="0" value="${t.split?.gap||0}"></label></fieldset>`}`;
+ const notes=`<textarea id="ti_no" rows="8">${esc(t.notes)}</textarea>`;
+ openDlg('Task Information – '+t.name,tabsHTML([['General',gen],['Predecessors',pre],['Resources',res],['Advanced',adv],['Notes',notes]],tab),b=>{
+  const n={name:$('#ti_n',b).value.trim()||t.name,ct:$('#ti_ct',b).value,cd:$('#ti_cd',b).value||null,dl:$('#ti_dl',b).value||null,notes:$('#ti_no',b).value};
+  if(n.ct!=='ASAP'&&!n.cd)throw Error('Za constraint '+n.ct+' upiši Constraint date');
+  let preds=t.preds,asg=null;
+  if(!sum){const d=parseDur($('#ti_d',b).value);if(d==null)throw Error('Trajanje nije ispravno (npr. 3d, 4h)');n.dur=d;
+   preds=$$('tbody tr',b.querySelector('.tp:nth-of-type(2)')).filter(r=>r.querySelector('.pid')).map(r=>{const v=r.querySelector('.pid').value.trim();if(!v)return null;
+     const p=parsePreds(v+r.querySelector('.pty').value+(r.querySelector('.plag').value.trim()||''),uid)[0];return p}).filter(Boolean);
+   asg=$$('.ares',b).map(s=>{const tr=s.closest('tr');return{task:uid,res:+s.value,units:+tr.querySelector('.aun').value.replace(',','.')||1,cost:+tr.querySelector('.acost').value.replace(',','.')||0,tbl:tr.querySelector('.atbl').value}});
+   const sa=+$('#ti_sa',b).value||0,sg=+$('#ti_sg',b).value||0;n.split=sa>0&&sg>0?{after:sa,gap:sg}:null}
+  commit(()=>{Object.assign(t,n);t.preds=preds;if(asg){P.asg=P.asg.filter(a=>a.task!==uid).concat(asg)}})},true)}
+function assignDlg(uid){const t=TBY[uid];if(C[uid].sum)return toast('Resurse dodeli podzadacima, ne summary zadatku');if(!P.res.length)return toast('Prvo dodaj resurse u Resource Sheet');
+ const cur=Object.fromEntries(P.asg.filter(a=>a.task===uid).map(a=>[a.res,a]));
+ openDlg('Assign Resources – '+t.name,`<table><thead><tr><th>✓</th><th>Resource Name</th><th>Type</th><th>Units</th><th>Cost (€)</th></tr></thead><tbody>${P.res.map(r=>`<tr data-r="${r.uid}"><td><input type="checkbox" ${cur[r.uid]?'checked':''}></td><td>${esc(r.name)}</td><td>${r.type}</td><td><input class="u" value="${cur[r.uid]?.units??(r.type==='Material'?1:1)}"></td><td><input class="c" value="${cur[r.uid]?.cost||''}" ${r.type==='Cost'?'':'disabled'}></td></tr>`).join('')}</tbody></table>
+  <p class="muted">Units: 1 = 100% za Work, količina za Material. Za Cost resurs upiši iznos.</p>`,b=>{
+  const rows=$$('tr[data-r]',b).filter(tr=>tr.querySelector('input[type=checkbox]').checked).map(tr=>({task:uid,res:+tr.dataset.r,units:+tr.querySelector('.u').value.replace(',','.')||1,cost:+tr.querySelector('.c').value.replace(',','.')||0,tbl:cur[+tr.dataset.r]?.tbl||'A'}));
+  commit(()=>{P.asg=P.asg.filter(a=>a.task!==uid).concat(rows)})},true)}
+function resInfo(uid){const r=RBY[uid];
+ const gen=`<label>Resource name<input id="ri_n" value="${esc(r.name)}"></label><label>Type<select id="ri_t">${['Work','Material','Cost'].map(x=>`<option ${x===r.type?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Material label<input id="ri_l" value="${esc(r.label||'')}"></label><label>Max units (%)<input id="ri_m" type="number" value="${Math.round((r.max??1)*100)}"></label>`;
+ const tables='ABCDE'.split('').map(k=>[k,`<table><thead><tr><th>Effective Date</th><th>Standard Rate (€/h)</th><th>Overtime Rate (€/h)</th><th></th></tr></thead><tbody data-tbl="${k}">${(r.rates[k]||[]).map(ROW.rate).join('')}</tbody></table><button type="button" class="btn" data-add="rate">+ Red</button><p class="muted">Prazan datum = važi od početka. Za Material je Standard Rate cena po jedinici.</p>`]);
+ openDlg('Resource Information – '+r.name,tabsHTML([['General',gen],['Costs',tabsHTML(tables)],['Notes',`<textarea id="ri_no" rows="8">${esc(r.notes)}</textarea>`]]),b=>{
+  const rates={};$$('tbody[data-tbl]',b).forEach(tb=>{rates[tb.dataset.tbl]=$$('tr',tb).map(tr=>({from:tr.querySelector('.rf').value,std:+tr.querySelector('.rs').value.replace(',','.')||0,ovt:+tr.querySelector('.ro').value.replace(',','.')||0}))});
+  commit(()=>Object.assign(r,{name:$('#ri_n',b).value.trim()||r.name,type:$('#ri_t',b).value,label:$('#ri_l',b).value,max:(+$('#ri_m',b).value||100)/100,notes:$('#ri_no',b).value,rates}))},true)}
+function projInfo(){openDlg('Project Information',`<label>Start date<input type="date" id="pi_s" value="${P.start}"></label><label>Status date<input type="date" id="pi_sd" value="${P.status||''}"></label>
+  <p class="muted">Schedule from: Project Start Date · Calendar: Standard (Pon–Pet, 8h)</p><button type="button" class="btn" id="pi_st">Statistics…</button>`,b=>{const s=$('#pi_s',b).value;if(!s)throw Error('Unesi datum početka');commit(()=>{P.start=s;P.status=$('#pi_sd',b).value||null})});
+ $('#pi_st').onclick=()=>{closeDlg();statsDlg()}}
+function statsDlg(){const fin=finDate(),bs=P.tasks.filter(t=>t.bs).map(t=>t.bs).sort()[0];
+ openDlg('Project Statistics',`<table><tr><th></th><th>Start</th><th>Finish</th></tr><tr><th>Current</th><td>${fmt(WD[0])}</td><td>${P.tasks.length?fmt(fin):'–'}</td></tr><tr><th>Baseline</th><td>${P.baseline?fmt(bs):'NA'}</td><td>${P.baseline?fmt(P.bFin):'NA'}</td></tr></table><br>
+  <table><tr><th></th><th>Duration</th><th>Work</th><th>Cost</th></tr><tr><th>Current</th><td>${r6(C.fin||0)}d</td><td>${r6(COST.work)}h</td><td><b>${money(COST.total)}</b></td></tr><tr><th>Baseline</th><td>–</td><td>–</td><td>${P.baseline?money(P.bTotal):'NA'}</td></tr></table>
+  <p>Budžet: 30.000 € → ${COST.total<=30000?'✅ u okviru budžeta':'❌ prekoračen za '+money(COST.total-30000)}</p>`,null)}
+function cwtDlg(){openDlg('Change Working Time',`<p class="muted">Kalendar: Standard · Radni dani Pon–Pet, 08:00–12:00 i 13:00–17:00 (8h)</p><b>Exceptions</b>
+  <table><thead><tr><th>Name</th><th>Start</th><th>Finish</th><th></th></tr></thead><tbody>${P.exc.map(ROW.exc).join('')}</tbody></table><button type="button" class="btn" data-add="exc">+ Exception</button><p class="muted">Izuzetak = neradni dani (Nonworking).</p>`,b=>{
+  const exc=$$('tbody tr',b).map(tr=>({name:tr.querySelector('.en').value,from:tr.querySelector('.ef').value,to:tr.querySelector('.et').value})).filter(e=>e.from&&e.to);
+  if(exc.some(e=>e.to<e.from))throw Error('Finish mora biti posle Start');commit(()=>P.exc=exc)},true)}
+function gridDlg(){openDlg('Gridlines',`<label><input type="checkbox" id="g_r" ${P.flags.rows?'checked':''} style="display:inline;width:auto"> Gantt Rows (horizontalne linije)</label><label><input type="checkbox" id="g_s" ${P.flags.statusLine?'checked':''} style="display:inline;width:auto"> Status Date (crvena isprekidana)</label>${P.status?'':'<p class="hint">Status date još nije postavljen (Project > Status Date).</p>'}`,
+  b=>commit(()=>{P.flags.rows=$('#g_r',b).checked;P.flags.statusLine=$('#g_s',b).checked}))}
+function recDlg(){openDlg('Recurring Task Information',`<label>Task Name<input id="rc_n" value="Nedeljni statusni sastanak"></label><label>Duration (sati)<input id="rc_h" type="number" value="1" min="0.25" step="0.25"></label>
+  <label>Recurrence: Weekly, svakog<select id="rc_w">${[1,2,3,4,5].map(d=>`<option value="${d}" ${d===4?'selected':''}>${['','ponedeljka','utorka','srede','četvrtka','petka'][d]}</option>`).join('')}</select></label>
+  <label>Start<input type="date" id="rc_f" value="2026-11-19"></label><label>End by<input type="date" id="rc_t" value="2026-12-10"></label>`,b=>{
+  const h=+$('#rc_h',b).value,f=$('#rc_f',b).value,to=$('#rc_t',b).value;if(!h||!f||!to||to<f)throw Error('Proveri trajanje i datume');
+  const r=makeRecurring($('#rc_n',b).value||'Sastanak',h,+$('#rc_w',b).value,f,to,d=>confirm('Pojava '+fmt(d)+' pada na neradni dan.\n\nOK = preskoči je (ne pravi ovu pojavu)\nCancel = pomeri je na prethodni radni dan')?'skip':'move');
+  if(!r)throw Error('U tom periodu nema nijedne pojave');commit(()=>{const si=selIdx();const at=si.length?si[0]:P.tasks.length;P.tasks.splice(at,0,...r);UI.sel=[r[0].uid]})})}
+
+/* ---------- XML (MSPDI) ---------- */
+const CT={ASAP:0,MSO:2,SNET:4,FNLT:6},RT={Material:0,Work:1,Cost:2};
+function exportXML(){analyze();const e=(k,v)=>v==null||v===''?'':`<${k}>${esc(v)}</${k}>`;const pt=d=>{const m=Math.round(d*480);return`PT${Math.floor(m/60)}H${m%60}M0S`};
+ const x=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>','<Project xmlns="http://schemas.microsoft.com/project">',e('Name','Company Success'),e('Title','Company Success'),'<ScheduleFromStart>1</ScheduleFromStart>',e('StartDate',P.start+'T08:00:00'),P.status?e('StatusDate',P.status+'T17:00:00'):'',
+  '<MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><NewTasksAreManual>0</NewTasksAreManual><CurrencySymbol>€</CurrencySymbol><CurrencyCode>EUR</CurrencyCode>','<Tasks>',
+  '<Task><UID>0</UID><ID>0</ID><Name>Company Success</Name><OutlineLevel>0</OutlineLevel><Summary>1</Summary></Task>'];
+ P.tasks.forEach((t,i)=>{const sum=C[t.uid].sum;x.push('<Task>'+e('UID',t.uid)+e('ID',i+1)+e('Name',t.name)+'<Manual>0</Manual>'+e('OutlineLevel',t.lvl)+(sum?'<Summary>1</Summary>':e('Duration',pt(t.dur))+'<DurationFormat>7</DurationFormat>'+e('Milestone',t.dur===0?1:0))
+  +(t.ct!=='ASAP'&&t.cd?e('ConstraintType',CT[t.ct])+e('ConstraintDate',t.cd+(t.ct==='FNLT'?'T17:00:00':'T08:00:00')):'')+(t.dl?e('Deadline',t.dl+'T17:00:00'):'')+e('Notes',t.notes)
+  +t.preds.map(p=>`<PredecessorLink><PredecessorUID>${p.uid}</PredecessorUID><Type>${['FF','FS','SF','SS'].indexOf(p.type)}</Type><LinkLag>${Math.round(p.lag*4800)}</LinkLag><LagFormat>7</LagFormat></PredecessorLink>`).join('')+'</Task>')});
+ x.push('</Tasks><Resources>');P.res.forEach(r=>{const a=(r.rates.A||[])[0]||{std:0,ovt:0};x.push('<Resource>'+e('UID',r.uid)+e('ID',r.uid)+e('Name',r.name)+e('Type',RT[r.type])+(r.type==='Cost'?'':e('StandardRate',a.std)+'<StandardRateFormat>2</StandardRateFormat>'+e('OvertimeRate',a.ovt)+'<OvertimeRateFormat>2</OvertimeRateFormat>')
+  +(r.type==='Work'?e('MaxUnits',r.max??1):'')+e('MaterialLabel',r.type==='Material'?r.label:'')+e('Notes',r.notes)+'</Resource>')});
+ x.push('</Resources><Assignments>');P.asg.forEach((a,i)=>x.push('<Assignment>'+e('UID',i+1)+e('TaskUID',a.task)+e('ResourceUID',a.res)+e('Units',a.units)+(RBY[a.res]?.type==='Cost'?e('Cost',a.cost):'')+'</Assignment>'));x.push('</Assignments></Project>');
+ const url=URL.createObjectURL(new Blob([x.join('\n')],{type:'application/xml'}));const l=document.createElement('a');l.href=url;l.download='Company_Success_export.xml';l.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('Izvezeno. Neradni dani, split, druga cena i baseline se u pravom Project-u podešavaju ručno.',5000)}
+function importXML(text){const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror'))throw Error('Fajl nije ispravan XML');
+ const g=(el,k)=>{const c=[...el.children].find(n=>n.localName===k);return c?c.textContent:null},kids=(el,k)=>el?[...el.children].filter(n=>n.localName===k):[];
+ const root=doc.documentElement;if(root.localName!=='Project')throw Error('Ovo nije MS Project XML (MSPDI)');const N=blank();
+ const sd=g(root,'StartDate');if(sd)N.start=sd.slice(0,10);const st=g(root,'StatusDate');if(st&&!st.startsWith('NA'))N.status=st.slice(0,10);
+ const ctR={0:'ASAP',2:'MSO',4:'SNET',6:'FNLT'};
+ kids(kids(root,'Tasks')[0],'Task').forEach(T=>{const lvl=+g(T,'OutlineLevel');if(!lvl||g(T,'UID')==='0')return;const m=(g(T,'Duration')||'PT8H0M0S').match(/PT(\d+)H(\d+)M/);let dur=m?(+m[1]*60+ +m[2])/480:1;if(g(T,'Milestone')==='1')dur=0;
+  N.tasks.push({uid:+g(T,'UID'),name:g(T,'Name')||'(bez imena)',lvl,dur:r6(dur),preds:kids(T,'PredecessorLink').map(pl=>({uid:+g(pl,'PredecessorUID'),type:['FF','FS','SF','SS'][+g(pl,'Type')]||'FS',lag:r6((+g(pl,'LinkLag')||0)/4800)})),
+   ct:ctR[+g(T,'ConstraintType')]||'ASAP',cd:(g(T,'ConstraintDate')||'').slice(0,10)||null,dl:(g(T,'Deadline')||'').slice(0,10)||null,notes:g(T,'Notes')||'',split:null,rec:null,delay:0})});
+ const uids=new Set(N.tasks.map(t=>t.uid));N.tasks.forEach(t=>{t.preds=t.preds.filter(p=>uids.has(p.uid));if(t.ct!=='ASAP'&&!t.cd)t.ct='ASAP'});
+ kids(kids(root,'Resources')[0],'Resource').forEach(R=>{const name=g(R,'Name');if(!name)return;const type={0:'Material',1:'Work',2:'Cost'}[+g(R,'Type')]||'Work';
+  N.res.push({uid:+g(R,'UID'),name,type,max:+(g(R,'MaxUnits')||1),label:g(R,'MaterialLabel')||'',notes:g(R,'Notes')||'',rates:{A:type==='Cost'?[]:[{from:'',std:+(g(R,'StandardRate')||0),ovt:+(g(R,'OvertimeRate')||0)}]}})});
+ const rids=new Set(N.res.map(r=>r.uid));
+ kids(kids(root,'Assignments')[0],'Assignment').forEach(A=>{const task=+g(A,'TaskUID'),res=+g(A,'ResourceUID');if(!uids.has(task)||!rids.has(res))return;N.asg.push({task,res,units:+(g(A,'Units')||1),cost:+(g(A,'Cost')||0),tbl:'A'})});
+ N.nextUid=Math.max(0,...N.tasks.map(t=>t.uid))+1;N.nextRid=Math.max(0,...N.res.map(r=>r.uid))+1;return N}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const N=importXML(txt);commit(()=>{P=N;UI.sel=[]});toast('Učitano: '+N.tasks.length+' zadataka, '+N.res.length+' resursa')}catch(err){alert(err.message)}});e.target.value=''};
+
+/* ---------- views ---------- */
+const RH=24;
+function rows(){const R=P.tasks.map((t,i)=>({t,id:i+1,sum:C[t.uid].sum}));if(P.flags.summary&&P.tasks.length){const c={es:0,ef:C.fin||0,sum:true,crit:false};
+  C[0]={es:Math.min(...P.tasks.map(t=>C[t.uid].es)),ef:C.fin,sum:true,crit:P.tasks.some(t=>C[t.uid].crit&&!C[t.uid].sum)};COST[0]=COST.total;R.unshift({t:{uid:0,name:P.tasks.length?'Company Success':'Projekat',lvl:0,preds:[],dur:0,ct:'ASAP',notes:''},id:0,sum:true,ps:true})}return R}
+function resNames(uid){return P.asg.filter(a=>a.task===uid).map(a=>{const r=RBY[a.res];if(!r)return'';return r.name+(r.type==='Cost'?'['+money(a.cost)+']':r.type==='Material'?'['+a.units+' '+(r.label||'')+']':a.units!==1?'['+Math.round(a.units*100)+'%]':'')}).join(', ')}
+function indicators(t){if(!t.uid)return'';const o=[],l=late(t);if(t.notes)o.push(`<span title="${esc(t.notes)}">📝</span>`);if(t.rec)o.push('<span title="Rekurentni zadatak">↻</span>');
+ if(t.ct!=='ASAP')o.push(`<span title="${t.ct} ${fmt(t.cd)}">📌</span>`);if(OVER.task[t.uid])o.push('<span class="bad" title="Resurs je preopterećen – Resource > Level All">⚠</span>');
+ if(l.dl)o.push('<span class="bad" title="Završava se posle deadline-a">⏰</span>');if(l.fnlt)o.push('<span class="bad" title="Krši Finish No Later Than">⚠</span>');if(t.delay)o.push(`<span title="Leveling delay ${t.delay}d">⇢</span>`);return o.join(' ')}
+function renderGantt(){const R=rows(),dW=UI.dayW,track=UI.view==='track';
+ const lp=$('#lp'),rp=$('#rp');const keep=lp?[lp.scrollTop,rp.scrollLeft]:[0,0];
+ const sel=new Set(UI.sel);
+ let tb=`<table class="grid"><thead><tr><th>ID</th><th class="ind">ℹ</th><th style="min-width:230px">Task Name</th><th>Duration</th><th>Start</th><th>Finish</th><th>Predecessors</th><th>Resource Names</th><th>Cost</th></tr></thead><tbody>`;
+ R.forEach(({t,id,sum,ps})=>{const c=C[t.uid];const cr=P.flags.critical&&c.crit;tb+=`<tr data-uid="${t.uid}" class="${sel.has(t.uid)?'sel':''} ${sum?'sum':''}"><td class="num">${id}</td><td class="ind">${indicators(t)}</td>
+  <td data-f="name" class="${cr?'crit-txt':''}" style="padding-left:${6+Math.max(0,t.lvl-1)*16}px" title="${esc(t.name)}">${sum&&!ps?'▾ ':''}${esc(t.name)}</td><td data-f="dur">${sum?r6(c.ef-c.es)+' days':fmtDur(t.dur)}</td>
+  <td>${fmt(dStart(c))}</td><td>${fmt(dEnd(c))}</td><td data-f="pred">${ps?'':predText(t)}</td><td>${esc(resNames(t.uid))}</td><td class="num">${money(COST[t.uid]||0)}</td></tr>`});
+ tb+=`<tr data-new="1"><td></td><td></td><td data-f="name" class="muted" style="font-style:italic">dvoklik = novi zadatak</td><td colspan="6"></td></tr></tbody></table>`;
+ // timescale
+ let o=P.start;o=addDays(o,-((dow(o)+6)%7));const finD=P.tasks.length?finDate():addDays(P.start,30);let end=addDays(finD>P.start?finD:P.start,21);
+ P.tasks.forEach(t=>{if(t.dl&&t.dl>end)end=addDays(t.dl,7)});const nd=Math.round((D(end)-D(o))/864e5),W=nd*dW,H=(R.length+1)*RH;
+ const cx=d=>(D(d)-D(o))/864e5*dW,xS=t=>{const k=Math.floor(t+1e-9);return cx(WDk(k))+(t-k)*dW},xE=t=>{if(t<=1e-9)return cx(WD[0]);const k=Math.ceil(t-1e-9)-1;return cx(WDk(k))+(t-k)*dW};
+ const msX=c=>c.ms?xS(c.es):xE(c.es);
+ let hd='',bg='';const LET='NPUSČPS';
+ for(let i=0;i<nd;i++){const d=addDays(o,i),x=i*dW;if(dow(d)===1)hd+=`<div style="left:${x}px;top:2px;width:${7*dW}px">${fmt(d).slice(0,6)}</div>`;if(dW>=14)hd+=`<div style="left:${x}px;top:21px;width:${dW}px;text-align:center;padding:0">${LET[dow(d)]}</div>`;
+  if(!isWork(d))bg+=`<div class="nw" style="left:${x}px;width:${dW}px" title="${EXC.has(d)?'Neradni dan (izuzetak)':''}"></div>`}
+ let body='';R.forEach(({t},r)=>{body+=`<div class="row ${sel.has(t.uid)?'sel':''} ${P.flags.rows?'ln':''}" style="top:${r*RH}px" data-uid="${t.uid}"></div>`});
+ const rowOf={};R.forEach(({t},r)=>rowOf[t.uid]=r);let svg='';
+ R.forEach(({t,sum},r)=>{const c=C[t.uid],y=r*RH,cr=P.flags.critical&&c.crit?' crit':'';const by=track?y+4:y+6;
+  if(track&&t.bs){if(t.dur===0&&!sum)body+=`<div class="ms" style="left:${cx(t.bf)+dW-5}px;top:${y+15}px;width:7px;height:7px;background:#9a9a9a"></div>`;else body+=`<div class="bar base" style="left:${cx(t.bs)}px;top:${y+16}px;width:${Math.max(3,cx(t.bf)+dW-cx(t.bs))}px"></div>`}
+  if(sum){body+=`<div class="bar sumb${cr}" style="left:${xS(c.es)}px;top:${y+8}px;width:${Math.max(2,xE(c.ef)-xS(c.es))}px"></div>`}
+  else if(t.dur===0){const x=msX(c);body+=`<div class="ms${cr}" style="left:${x-6}px;top:${y+6}px"></div><div class="lbl" style="left:${x+10}px;top:${y+5}px">${fmt(dEnd(c)).slice(0,6)}</div>`}
+  else{const iv=intervals(t);iv.forEach(([a,b],k)=>{body+=`<div class="bar${cr} ${k?'seg2':''}" data-uid="${t.uid}" data-seg="${k+1}" style="left:${xS(a)}px;top:${by}px;width:${Math.max(3,xE(b)-xS(a))}px" title="${esc(t.name)}: ${fmt(dStart(c))} – ${fmt(dEnd(c))}"></div>`});
+   if(iv.length>1)body+=`<div class="dots-line" style="left:${xE(iv[0][1])}px;top:${by+6}px;width:${xS(iv[1][0])-xE(iv[0][1])}px"></div>`;
+   const rn=resNames(t.uid);if(rn)body+=`<div class="lbl" style="left:${xE(c.ef)+6}px;top:${y+5}px">${esc(rn)}</div>`}
+  if(t.dl)body+=`<div class="dl" style="left:${cx(t.dl)+dW-6}px;top:${y+1}px" title="Deadline ${fmt(t.dl)}">⇩</div>`;
+  if(!sum)t.preds.forEach(p=>{const q=C[p.uid],pr=rowOf[p.uid];if(!q||pr==null)return;const qt=TBY[p.uid],qms=qt&&qt.dur===0&&!q.sum;
+   const fromEnd=p.type==='FS'||p.type==='FF',toEnd=p.type==='FF'||p.type==='SF';
+   const px=qms?msX(q)+(fromEnd?6:-6):fromEnd?xE(q.ef):xS(q.es),py=pr*RH+12;const tms=t.dur===0;const sx=tms?msX(c)+(toEnd?6:-6):toEnd?xE(c.ef):xS(c.es),sy=r*RH+12;
+   const mid=fromEnd?Math.max(px+6,toEnd?Math.max(px,sx)+8:px+6):Math.min(px-6,sx-6);
+   let d;if(!toEnd&&sx>=mid+2)d=`M${px},${py}H${mid}V${sy}H${sx}`;else if(!toEnd)d=`M${px},${py}H${mid}V${sy-(sy>py?8:-8)}H${sx-8}V${sy}H${sx}`;else{const m2=Math.max(px,sx)+8;d=`M${px},${py}H${fromEnd?m2:px-6}V${sy}H${sx}`}
+   svg+=`<path d="${d}" fill="none" stroke="${P.flags.critical&&c.crit&&q.crit?'#d9534f':'#2e6aa8'}" stroke-width="1" marker-end="url(#ah)"/>`})});
+ if(P.status&&P.flags.statusLine)body+=`<div class="sline" style="left:${cx(P.status)+dW}px" title="Status date ${fmt(P.status)}"></div>`;
+ const empty=P.tasks.length?'':`<div class="empty">Prazan plan. Klikni <b>File › Učitaj gotov primer</b> da vidiš završen zadatak, ili <b>File › Tutorial</b> za vođen postupak korak po korak.</div>`;
+ $('#view').innerHTML=`<div id="lp">${tb}${empty}</div><div id="rp" class="${UI.splitMode?'split-mode':''}"><div style="width:${W}px"><div class="gh" style="width:${W}px">${hd}</div><div class="gb" style="height:${H}px;width:${W}px">${bg}${body}<svg class="links" width="${W}" height="${H}"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7z" fill="#2e6aa8"/></marker></defs>${svg}</svg></div></div></div>`;
+ const L=$('#lp'),Rp=$('#rp');L.scrollTop=Rp.scrollTop=keep[0];Rp.scrollLeft=keep[1]||Math.max(0,cx(P.start)-2*dW);
+ let lock=false;L.onscroll=()=>{if(lock)return;lock=true;Rp.scrollTop=L.scrollTop;lock=false};Rp.onscroll=()=>{if(lock)return;lock=true;L.scrollTop=Rp.scrollTop;lock=false};
+ GEOM={o,dW,xS,cx};}
+let GEOM=null;
+function renderRes(){const keep=$('.res-wrap')?.scrollTop||0;
+ $('#view').innerHTML=`<div class="res-wrap"><table class="grid"><thead><tr><th class="ind">ℹ</th><th>Resource Name</th><th>Type</th><th>Material Label</th><th>Max. Units</th><th>Std. Rate</th><th>Ovt. Rate</th><th>Cost (dodeljeno)</th><th></th></tr></thead><tbody>${P.res.map(r=>{const a=(r.rates.A||[])[0]||{std:0,ovt:0},cost=P.asg.filter(x=>x.res===r.uid).reduce((s,x)=>s+asgCost(x),0);
+  return`<tr data-r="${r.uid}" class="${UI.rsel===r.uid?'sel':''} ${OVER.res[r.uid]?'over':''}"><td class="ind">${OVER.res[r.uid]?'<span class="bad" title="Preopterećen">⚠</span>':''}${r.notes?`<span title="${esc(r.notes)}">📝</span>`:''}${(r.rates.A||[]).length>1?'<span title="Više cena po datumu">💲</span>':''}</td>
+  <td><input data-f="name" value="${esc(r.name)}"></td><td><select data-f="type">${['Work','Material','Cost'].map(x=>`<option ${x===r.type?'selected':''}>${x}</option>`).join('')}</select></td>
+  <td>${r.type==='Material'?`<input data-f="label" value="${esc(r.label)}">`:''}</td><td>${r.type==='Work'?`<input data-f="max" value="${Math.round((r.max??1)*100)}%">`:''}</td>
+  <td>${r.type==='Cost'?'':`<input data-f="std" value="${a.std}">`}</td><td>${r.type==='Work'?`<input data-f="ovt" value="${a.ovt}">`:''}</td><td class="num">${money(cost)}</td><td><button class="btn" data-rinfo="${r.uid}">ⓘ</button> <button class="btn" data-rdel="${r.uid}">×</button></td></tr>`}).join('')}</tbody></table>
+  <p style="padding:8px"><button class="btn" data-cmd="addres">+ Add Resource</button> <span class="muted">Std/Ovt Rate u €/h (Material: € po jedinici). Dvoklik ili ⓘ = Resource Information (više cena, Notes).</span></p></div>`;$('.res-wrap').scrollTop=keep}
+function renderUsage(){const n=Math.max(1,Math.ceil((C.fin||0)-1e-9));let h=`<div class="res-wrap"><table class="grid"><thead><tr><th>Resource / Task</th><th>Work</th>${Array.from({length:n},(_,k)=>`<th style="font-weight:400">${fmt(WDk(k)).slice(0,6)}</th>`).join('')}</tr></thead><tbody>`;
+ P.res.filter(r=>r.type==='Work').forEach(r=>{const U=OVER.U[r.uid]||{},cap=(r.max??1)*8+1e-6,tot=Object.values(U).reduce((a,b)=>a+b,0);
+  h+=`<tr class="sum"><td>${OVER.res[r.uid]?'⚠ ':''}${esc(r.name)} <span class="muted">(max ${Math.round((r.max??1)*100)}%)</span></td><td>${r6(tot)}h</td>${Array.from({length:n},(_,k)=>`<td class="${U[k]>cap?'hot':''}">${U[k]?r6(U[k])+'h':''}</td>`).join('')}</tr>`;
+  P.asg.filter(a=>a.res===r.uid&&TBY[a.task]).forEach(a=>{const t=TBY[a.task],m={};addUse(m,t,a.units);h+=`<tr><td style="padding-left:22px">${esc(t.name)}</td><td>${r6(a.units*t.dur*8)}h</td>${Array.from({length:n},(_,k)=>`<td>${m[k]?r6(m[k])+'h':''}</td>`).join('')}</tr>`})});
+ $('#view').innerHTML=h+'</tbody></table><p class="muted" style="padding:8px">Crvena ćelija = taj dan resurs radi više od Max units. Rešenje: Resource > Level All.</p></div>'}
+function renderCal(){if(!P.tasks.length){$('#view').innerHTML='<div class="empty">Nema zadataka.</div>';return}
+ const act={};P.tasks.forEach(t=>{const c=C[t.uid];if(c.sum)return;if(t.dur===0){const d=dEnd(c);(act[d]=act[d]||[]).push(t);return}intervals(t).forEach(([a,b])=>{for(let k=Math.floor(a+1e-9);k<Math.ceil(b-1e-9);k++)(act[WDk(k)]=act[WDk(k)]||[]).push(t)})});
+ const finD=finDate();let h='<div class="cal-wrap">';let m=P.start.slice(0,7)+'-01';
+ while(m<=finD){const y=+m.slice(0,4),mo=+m.slice(5,7);h+=`<h3 style="margin:12px">${['Januar','Februar','Mart','April','Maj','Jun','Jul','Avgust','Septembar','Oktobar','Novembar','Decembar'][mo-1]} ${y}</h3><div class="cal">`+['Pon','Uto','Sre','Čet','Pet','Sub','Ned'].map(d=>`<div class="hd">${d}</div>`).join('');
+  let d=addDays(m,-((dow(m)+6)%7));const next=S(Date.UTC(y,mo,1));while(d<next||dow(d)!==1){h+=`<div class="${isWork(d)?'':'off'}" style="${d.slice(0,7)!==m.slice(0,7)?'opacity:.4':''}"><b>${+d.slice(8)}</b>${(act[d]||[]).map(t=>`<div class="chip ${P.flags.critical&&C[t.uid].crit?'crit':''}" title="${esc(t.name)}">${t.dur===0?'◆ ':''}${esc(t.name)}</div>`).join('')}</div>`;d=addDays(d,1)}
+  h+='</div>';m=next}$('#view').innerHTML=h+'</div>'}
+function renderTimeline(){const el=$('#timeline');if(!P.flags.timeline||!P.tasks.length){el.hidden=true;return}el.hidden=false;const fin=C.fin||1,pc=t=>Math.max(0,Math.min(100,t/fin*100));
+ const items=P.tl.map(u=>TBY[u]).filter(Boolean),lanes=[];let bars='',ms='';
+ items.forEach(t=>{const c=C[t.uid];if(t.dur===0&&!c.sum){ms+=`<div class="tlms" style="left:${pc(c.es)}%;top:0">◆ ${esc(t.name)} <span class="muted">${fmt(dEnd(c)).slice(0,6)}</span></div>`;return}
+  let lane=lanes.findIndex(e=>e<=c.es+1e-9);if(lane<0){lane=lanes.length;lanes.push(0)}lanes[lane]=c.ef;bars+=`<div class="tlitem" style="left:${pc(c.es)}%;width:${pc(c.ef)-pc(c.es)}%;top:${lane*21}px" title="${esc(t.name)}">${esc(t.name)}</div>`});
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:11px"><b>Timeline</b><span>Start ${fmt(WD[0])} — Finish ${fmt(finDate())}</span></div>
+  <div class="tlband" style="height:${ms?16:0}px">${ms.replace(/tlms" style="left:([\d.]+)%;top:0"/g,(m0,l)=>`tlms" style="left:calc(${l}% - 4px);top:0"`)}</div><div class="tlbase" style="height:${Math.max(1,lanes.length)*21+2}px">${bars}</div>${items.length?'':'<span class="muted">Izaberi zadatke i klikni Task › Add to Timeline.</span>'}`}
+function renderStatus(){const fin=P.tasks.length?fmt(finDate()):'–';$('#status').innerHTML=`<span>New Tasks: Auto Scheduled</span><span>Zadataka: ${P.tasks.length}</span><span>Kraj: <b>${fin}</b></span><span>Trošak: <b>${money(COST.total)}</b> / 30.000 €</span>${UI.splitMode?'<span style="color:#c00">✂ Split mod (Esc)</span>':''}${P.baseline?'<span>Baseline ✓</span>':''}`;
+ $('#ptitle').textContent=P.tasks.length?'— Company Success':''}
+function render(){analyze();renderRibbon();renderTimeline();
+ if(UI.view==='res')renderRes();else if(UI.view==='usage')renderUsage();else if(UI.view==='cal')renderCal();else renderGantt();renderStatus();renderTut()}
+
+/* ---------- interactions ---------- */
+const view=$('#view');
+view.addEventListener('click',e=>{
+ const bar=e.target.closest('.bar[data-uid]');if(bar&&UI.splitMode){splitAt(+bar.dataset.uid,e);return}
+ const tr=e.target.closest('tr[data-uid],.row[data-uid]');if(tr&&!e.target.closest('input')){const u=+tr.dataset.uid;
+  if(e.ctrlKey||e.metaKey)UI.sel=UI.sel.includes(u)?UI.sel.filter(x=>x!==u):[...UI.sel,u];
+  else if(e.shiftKey&&UI.sel.length){const a=P.tasks.findIndex(t=>t.uid===UI.sel[0]),b=P.tasks.findIndex(t=>t.uid===u);UI.sel=P.tasks.slice(Math.min(a,b),Math.max(a,b)+1).map(t=>t.uid)}else UI.sel=[u];
+  UI.sel=UI.sel.filter(x=>x);renderGantt()}
+ const rr=e.target.closest('tr[data-r]');if(rr){UI.rsel=+rr.dataset.r;$$('tr[data-r]').forEach(x=>x.classList.toggle('sel',x===rr))}
+ const ri=e.target.closest('[data-rinfo]');if(ri)resInfo(+ri.dataset.rinfo);
+ const rd=e.target.closest('[data-rdel]');if(rd&&confirm('Obrisati resurs i sve njegove dodele?')){const u=+rd.dataset.rdel;commit(()=>{P.res=P.res.filter(r=>r.uid!==u);P.asg=P.asg.filter(a=>a.res!==u)})}});
+view.addEventListener('dblclick',e=>{const td=e.target.closest('td[data-f]'),tr=e.target.closest('tr');
+ if(tr&&tr.dataset.r&&!e.target.closest('input,select')){resInfo(+tr.dataset.r);return}
+ if(!tr||(!tr.dataset.uid&&!tr.dataset.new))return;const uid=+tr.dataset.uid;if(uid===0&&!tr.dataset.new)return statsDlg();
+ if(!td){taskInfo(uid);return}const f=td.dataset.f,t=TBY[uid];if(t&&C[uid].sum&&f!=='name'){taskInfo(uid);return}
+ const val=tr.dataset.new?'':f==='name'?t.name:f==='dur'?fmtDur(t.dur):predText(t);td.innerHTML=`<input value="${esc(val)}">`;const inp=td.querySelector('input');inp.focus();inp.select();let done=false;
+ const fin=ok=>{if(done)return;done=true;if(!ok){render();return}const v=inp.value.trim();
+  try{if(tr.dataset.new){if(!v){render();return}commit(()=>{const last=P.tasks[P.tasks.length-1];const n=newTask({name:v,lvl:last?last.lvl:1});P.tasks.push(n);UI.sel=[n.uid]});return}
+   if(f==='name')commit(()=>t.name=v||t.name);else if(f==='dur'){const d=parseDur(v);if(d==null)throw Error('Trajanje: npr. 3d, 2 days, 4h, 0 (milestone)');commit(()=>t.dur=d)}else{const p=parsePreds(v,uid);commit(()=>t.preds=p)}}catch(err){alert(err.message);render()}};
+ inp.onkeydown=k=>{if(k.key==='Enter')fin(true);if(k.key==='Escape')fin(false)};inp.onblur=()=>fin(true)});
+view.addEventListener('change',e=>{const inp=e.target.closest('[data-f]');const tr=e.target.closest('tr[data-r]');if(!inp||!tr)return;const r=RBY[+tr.dataset.r],f=inp.dataset.f,v=inp.value;
+ commit(()=>{if(f==='name')r.name=v;if(f==='type'){r.type=v;if(v==='Cost')r.rates={A:[]};else if(!(r.rates.A||[]).length)r.rates.A=[{from:'',std:0,ovt:0}]}if(f==='label')r.label=v;if(f==='max')r.max=(parseFloat(v)||100)/100;
+  if(f==='std'||f==='ovt'){r.rates.A=r.rates.A&&r.rates.A.length?r.rates.A:[{from:'',std:0,ovt:0}];r.rates.A[0][f]=parseFloat(v.replace(',','.'))||0}})});
+function splitAt(uid,e){const t=TBY[uid];if(t.dur<2){toast('Split ima smisla za zadatak od bar 2 dana');return}const g=GEOM,rp=$('#rp').getBoundingClientRect();
+ const x=e.clientX-rp.left+$('#rp').scrollLeft,day=addDays(g.o,Math.floor(x/g.dW));if(!isWork(day))return toast('Klikni na radni dan unutar trake');
+ const k=WD.indexOf(day),after=Math.round(k+((x/g.dW)%1)-C[uid].es);if(after<1||after>=t.dur)return toast('Klikni unutar trake, posle prvog dana');
+ UI.splitMode=false;commit(()=>t.split={after,gap:1});toast('Zadatak je splitovan. Desni deo možeš prevući mišem.')}
+view.addEventListener('mousedown',e=>{const b=e.target.closest('.bar.seg2');if(!b||UI.splitMode)return;e.preventDefault();const t=TBY[+b.dataset.uid],x0=e.clientX,g0=t.split.gap,l0=parseFloat(b.style.left);
+ const mv=m=>{b.style.left=(l0+m.clientX-x0)+'px'};const up=m=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);const gap=Math.max(0,g0+Math.round((m.clientX-x0)/UI.dayW));
+  if(gap!==g0)commit(()=>t.split=gap?{after:t.split.after,gap}:null);else render()};addEventListener('mousemove',mv);addEventListener('mouseup',up)});
+document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Escape')closeDlg();if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA')$('#dlgOk').click();return}
+ if(e.target.closest('input,select,textarea'))return;const k=e.key;
+ if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='y'){e.preventDefault();redo()}
+ else if(k==='Escape'&&UI.splitMode){UI.splitMode=false;render()}else if(k==='Delete'&&UI.view==='gantt')cmd('del');else if(k==='Insert')cmd('ins');
+ else if(e.altKey&&e.shiftKey&&k==='ArrowRight'){e.preventDefault();cmd('ind')}else if(e.altKey&&e.shiftKey&&k==='ArrowLeft'){e.preventDefault();cmd('out')}
+ else if(k==='F10'&&e.altKey){e.preventDefault();cmd('assign')}});
+
+/* ---------- self-test (?test) ---------- */
+function selfTest(){P=blank();loadExample();const g=u=>C[u],d=u=>[fmt(dStart(C[u])),fmt(dEnd(C[u]))],res=[];const A=(c,m)=>{res.push((c?'PASS ':'FAIL ')+m);if(!c)console.error('FAIL',m)};
+ A(d(11)[0]==='24.11.2026','SS+1d: Zabavne aktivnosti počinju 24.11. ('+d(11)[0]+')');
+ A(d(7)[0]==='24.11.2026','FS+1d: Slanje pozivnica 24.11. ('+d(7)[0]+')');
+ A(!isWork('2026-12-03')&&!isWork('2026-12-04'),'03–04.12. su neradni');
+ A(P.tasks.every(t=>C[t.uid].sum||intervals(t).every(([a,b])=>{for(let k=Math.floor(a+1e-9);k<Math.ceil(b-1e-9);k++)if(WD[k]==='2026-12-03'||WD[k]==='2026-12-04')return false;return true})),'nijedan zadatak ne radi 03–04.12.');
+ A(hasSplit(TBY[16])&&d(16)[1]==='02.12.2026','split: Projektori završavaju 02.12. ('+d(16)[1]+')');
+ A(d(23)[1]==='10.12.2026'&&!late(TBY[23]).dl,'Finalna proba 10.12., deadline ispoštovan ('+d(23)[1]+')');
+ A(g(23).crit&&g(18).crit&&g(2).crit,'kritična putanja ide preko buffer-a i finalne probe (deadline)');
+ A(!g(21).crit,'Koordinacija osoblja nije kritična (ima slack '+g(21).slack+'d)');
+ A(d(31)[0]==='15.12.2026','Proslava 15.12.');A(d(34)[1]==='18.12.2026','Kraj projekta 18.12. ('+d(34)[1]+')');
+ A(Math.round(COST.total)===29316,'ukupni trošak 29.316 € ('+Math.round(COST.total)+')');
+ A(!Object.keys(OVER.res).length,'nema preopterećenja');
+ A(P.tasks.filter(t=>t.rec).length===1&&P.tasks.filter(t=>/^Nedeljni statusni sastanak \d/.test(t.name)).length===3,'3 pojave sastanka (03.12. preskočen)');
+ A(requirements().every(r=>r[1]),'svi zahtevi ispunjeni: '+requirements().filter(r=>!r[1]).map(r=>r[0]).join(', '));
+ const N=importXML(new XMLSerializer().serializeToString(new DOMParser().parseFromString(xmlString(),'application/xml')));A(N.tasks.length===P.tasks.length&&N.res.length===10&&N.asg.length===P.asg.length,'XML export→import vraća iste zadatke/resurse/dodele');
+ const ok=res.every(r=>r.startsWith('PASS'));console.log(res.join('\n'));document.title=(ok?'TEST OK':'TEST FAIL');window.__test={ok,res};toast((ok?'✅ Self-test OK':'❌ Self-test FAIL')+' ('+res.length+' provera)',8000)}
+function xmlString(){let s;const o=URL.createObjectURL,cl=HTMLAnchorElement.prototype.click,b=window.Blob;window.Blob=function(p){s=p.join('');return new b(p)};HTMLAnchorElement.prototype.click=function(){};try{exportXML()}finally{window.Blob=b;HTMLAnchorElement.prototype.click=cl}return s}
+
+if(TEST)selfTest();else load();
+render();
+if(!P.tasks.length&&!TEST)toast('Dobrodošao! File › Učitaj gotov primer ili File › Tutorial',5000);
+</script>
+</body>
+</html>
