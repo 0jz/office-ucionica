@@ -12,6 +12,18 @@ Ovo je paket besplatnih aplikacija za učenje. Rade u browseru i služe za fakul
 
 - **File › Tutorial**: 15 koraka domaćeg „Company Success“. Za svaki korak dobiješ putanju kroz menije u pravom MS Project-u i proveru da li je korak urađen. Ako zapneš, dugme „Uradi umesto mene“ sam uradi korak.
 - **File › Učitaj gotov primer**: odmah prikazuje ceo završen plan.
+- **View › Tables** (ili klik na gornji levi ugao tabele): bira tabelu pored Gantt-a, kao u MS Project-u.
+
+  | Tabela | Kolone |
+  |---|---|
+  | Entry | trajanje, datumi, veze, resursi, trošak |
+  | Cost | trošak, baseline, odstupanje, stvarno, preostalo |
+  | Schedule | Late Start, Late Finish, Free Slack, Total Slack |
+  | Work | rad u satima u odnosu na baseline |
+  | Variance | odstupanje datuma od baseline-a |
+  | Summary | pregled sa % Complete, troškom i radom |
+  | Tracking | stvarni datumi i trajanja; % Complete se unosi dvoklikom |
+  | Usage | rad, trajanje i datumi |
 - **Export XML**: pravi fajl koji se otvara u pravom MS Project-u (File › Open › XML Format). Neradne dane, split, drugu cenu resursa i baseline posle toga treba podesiti ručno u Project-u.
 - U [`project/primer/`](project/primer/) su gotov XML i pisano uputstvo za MS Project.
 - Self-test: otvori `project/?test` (naslov kartice postaje „TEST OK“).
